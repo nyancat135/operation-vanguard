@@ -1,0 +1,28 @@
+Character models by Quaternius (CC0)
+
+All character models in this folder are made by @Quaternius and released under
+CC0 1.0 Universal (Public Domain Dedication).
+https://creativecommons.org/publicdomain/zero/1.0/
+https://quaternius.com
+
+Sources:
+  soldier_m.glb  - "Ultimate Modular Men" (Feb 2022), Swat character.
+  soldier_f.glb  - "Ultimate Modular Women" (Apr 2022), Soldier character.
+  miku.glb       - Fan-made character built from the "Ultimate Modular Women" Soldier base
+                   (CC0): recoloured and widened, with a custom skirt, socks, boots,
+                   collar, tie, headset, eyes and twin-tails added. Hatsune Miku is a fan
+                   character; all rights belong to Crypton Future Media and Piapro.
+  tools/quaternius_chars/zombie_basic.gltf - "Zombie Apocalypse Kit" (Mar 2024),
+                   Zombie Basic source. Its skeleton and animation clips are used as the
+                   animation source for zombie_pirat.glb (Zombie by piRat / GrimZu, CC-BY-4.0).
+                   The old zombie_a/b/c.glb files are no longer part of the game.
+
+Changes: the models are converted to compact GLB files, the built-in pistol of the
+man model is removed, and the two soldiers use 36 animation clips that are
+retargeted from "Mannequin Man" by vinish.dev (CC BY 4.0). See
+../PLAYER_MODEL_LICENSE.txt for that licence. The zombie clips come from the
+Quaternius pack and are retargeted to the piRat / GrimZu Zombie model; see
+ZOMBIE_PIRAT_LICENSE.txt.
+
+The original licence text files from the packs are kept in the source repository
+in tools/quaternius_chars/ (men_license.txt, women_license.txt, zombie_license.txt).

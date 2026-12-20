@@ -1,0 +1,22 @@
+{
+  "name": "operation-vanguard",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 3000",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 4173",
+    "test": "node --test tests/*.test.mjs",
+    "zip": "mkdir -p public/download && rm -f public/download/operation-vanguard-web.zip && cd dist && zip -9 -qr ../public/download/operation-vanguard-web.zip . -x 'download/*' 'assets/poster*' 'assets/menu-bg.jpg'",
+    "zip:source": "bash tools/pack-source-zips.sh",
+    "build:all": "npm run build && npm run zip && npm run build"
+  },
+  "dependencies": {
+    "peerjs": "^1.5.5",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "vite": "^7.1.0"
+  }
+}

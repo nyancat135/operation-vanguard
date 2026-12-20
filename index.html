@@ -1,0 +1,909 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <script>
+      // The downloadable web ZIP skips preview posters and the menu background to stay under the host file limit.
+      // Hide any missing image cleanly instead of showing a broken-image icon.
+      document.addEventListener('error', function (e) {
+        var t = e.target;
+        if (t && t.tagName === 'IMG') { t.style.display = 'none'; if (t.parentElement) t.parentElement.classList.add('no-poster'); }
+      }, true);
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Operation Vanguard</title>
+    <meta name="description" content="Operation Vanguard is the crossover of Operation Nightfall and Project Vanguard: Nightfall maps and soldiers, Vanguard gunsmith, perks, killstreaks, recoil, ballistics and procedural sound. One hub links all three games." />
+    <meta name="application-name" content="Operation Vanguard" />
+    <meta name="apple-mobile-web-app-title" content="Operation Vanguard" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="theme-color" content="#07090d" />
+    <meta property="og:title" content="Operation Vanguard" />
+    <meta property="og:description" content="Nightfall maps and soldiers meet Vanguard gunsmith, perks, streaks and extra modes. Three games, one hub." />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ff8a3a'/%3E%3Cpath d='M32 14 50 50 32 42 14 50Z' fill='%2320120a'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/theme-ron.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="scene" tabindex="0" aria-label="3D combat demo map"></canvas>
+
+      <!-- Loading / start overlay: main menu, game setup and character picker -->
+      <section id="overlay" aria-live="polite">
+        <div class="overlay-bg"></div>
+        <div class="ron-topright" aria-hidden="true"><span id="ronTopTitle">OPERATION VANGUARD</span><span>VERSION 1.0.0 · VANGUARD × NIGHTFALL</span></div>
+        <div class="ron-botleft" aria-hidden="true">
+          <svg viewBox="0 0 32 32" focusable="false"><path d="M16 2.5 28.5 7.2v8.6c0 6.8-5.2 11.3-12.5 13.7C8.7 27.1 3.5 22.6 3.5 15.8V7.2Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 9v9m0-5.5-4.2 3.2M16 12.5l4.2 3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>
+        </div>
+        <div class="ron-botright" aria-hidden="true"><span id="ronRes">1280 × 720</span></div>
+        <button id="btnInstall" class="overlay-install" type="button" hidden>INSTALL APP</button>
+        <div class="overlay-inner">
+          <!-- Crossover hub: links the three games and shows carried-over progress -->
+          <div id="menuHub" class="menu-screen active vg-hub" aria-label="Operation Vanguard hub">
+            <div class="vg-hub-hero">
+              <div class="vg-hub-eyebrow"><span class="dot"></span> NYAN_CAT UNIVERSE · CROSSOVER HUB</div>
+              <h1 class="vg-hub-title">OPERATION<br /><span>VANGUARD</span></h1>
+              <p class="vg-hub-lede">Nightfall maps and soldiers. Vanguard gunsmith, recoil, ballistics, perks, killstreaks and procedural sound. Three games, one place.</p>
+            </div>
+            <div class="vg-hub-profile" aria-label="Saved player progress">
+              <div class="vg-prof-id"><span class="vg-prof-label">CALLSIGN</span><strong id="hubCallsign">Nyan_Cat</strong><em id="hubRank">LEVEL 1 · RECRUIT</em></div>
+              <div class="vg-prof-xp"><div class="vg-prof-row"><span id="hubProgressText">0 / 1000 XP TO LEVEL 2</span><b id="hubXp">0 XP</b></div><div class="vg-prof-track"><i id="hubProgressFill"></i></div><small id="hubWelcome">Saved in this browser.</small></div>
+              <div class="vg-prof-stats">
+                <div><b id="hubStatKills">0</b><span>KILLS</span></div><div><b id="hubStatKd">0.0</b><span>KILLS / MATCH</span></div><div><b id="hubStatWins">0</b><span>WINS</span></div><div><b id="hubStatMatches">0</b><span>MATCHES</span></div><div><b id="hubStatStreak">0</b><span>BEST STREAK</span></div><div><b id="hubStatHs">0</b><span>HEADSHOTS</span></div>
+              </div>
+            </div>
+            <div class="vg-hub-games" role="group" aria-label="Choose a game">
+              <button id="hubPlay" class="vg-game-card vg-game-main" type="button">
+                <span class="vg-game-kicker">CROSSOVER · PLAY NOW</span>
+                <b>Operation Vanguard</b>
+                <span>Nightfall maps and characters with Vanguard systems. Classic, Zombies, Gun Game, Battlefield, 1v1, plus FFA, Domination and Hardpoint.</span>
+                <em>PLAY CROSSOVER →</em>
+              </button>
+              <a id="hubLinkNightfall" class="vg-game-card" href="https://operation-nightfall-bbtt3i.freebuff.site" target="_blank" rel="noopener">
+                <span class="vg-game-kicker">ORIGINAL GAME · OPENS LIVE SITE</span>
+                <b>Operation Nightfall</b>
+                <span>13 maps, Gun Game, Battlefield, Zombies, Miku Landia, 1v1 and touch controls.</span>
+                <em>OPEN OPERATION NIGHTFALL ↗</em>
+              </a>
+              <a id="hubLinkVanguard" class="vg-game-card" href="https://browser-game-7dyiug-preview.freebuff.site" target="_blank" rel="noopener">
+                <span class="vg-game-kicker">ORIGINAL GAME · OPENS LIVE SITE</span>
+                <b>Project Vanguard</b>
+                <span>The procedural Three.js FPS: Killhouse Sector 7, Gunsmith, streaks, bots and Vanguard modes.</span>
+                <em>OPEN PROJECT VANGUARD ↗</em>
+              </a>
+            </div>
+            <div class="vg-hub-actions">
+              <button id="hubGunsmith" class="vg-hub-btn primary" type="button">GUNSMITH &amp; PERKS</button>
+              <a class="vg-hub-btn" href="/download/operation-vanguard-web.zip" download>DOWNLOAD ZIP</a>
+              <a id="hubLinkGithub" class="vg-hub-btn" href="https://github.com/nyancat135/operation-vanguard" target="_blank" rel="noopener">GITHUB</a>
+            </div>
+            <div class="vg-hub-carried">
+              <span><i>SHARED PROFILE</i> <b id="hubPerks">—</b> · FIELD UPGRADE: <b id="hubField">—</b></span>
+              <span><i>UNLOCKS</i> <b id="hubUnlocks">—</b></span>
+              <span><i>OPERATION NIGHTFALL</i> <b id="hubOnStats">—</b> · <b id="hubMiku">—</b></span>
+            </div>
+            <div class="credits vg-hub-credits">Created by <strong>Nyan_Cat</strong> · <button class="credits-link" data-open-credits type="button">Credits &amp; licences</button> · Miku, Sketchfab and Quaternius credits are kept in full.</div>
+          </div>
+
+          <div class="overlay-head">
+            <div class="eyebrow"><span class="dot"></span> Playable demo · First &amp; third person</div>
+            <div class="title-wrap">
+              <span class="title-rule" aria-hidden="true"></span>
+              <h1>OPERATION<br /><span>NIGHTFALL</span></h1>
+              <span class="title-rule" aria-hidden="true"></span>
+              <span class="title-slash" aria-hidden="true"></span>
+            </div>
+          </div>
+
+          <!-- Main menu -->
+          <div id="menuMain" class="menu-screen hidden">
+            <p class="lede">
+              Play alone, or play 1 vs 1 with a friend. Pick a map, then pick a game mode. One life only: when you
+              die, the run ends — beat your best round and best score.
+            </p>
+            <nav class="main-menu" aria-label="Main menu">
+              <button class="menu-btn primary" data-menu="singleplayer" type="button">
+                <span class="menu-btn-title">SINGLEPLAYER</span>
+                <span class="menu-btn-sub">Pick a map, then pick a game mode, then Deploy</span>
+                <span class="menu-btn-arrow" aria-hidden="true">→</span>
+              </button>
+              <button class="menu-btn mp" data-menu="multiplayer" type="button">
+                <span class="menu-btn-title">MULTIPLAYER</span>
+                <span class="menu-btn-sub">1 vs 1 with a friend · room code · one life, first kill wins</span>
+                <span class="menu-btn-arrow" aria-hidden="true">→</span>
+              </button>
+              <button class="menu-btn" data-menu="characters" type="button">
+                <span class="menu-btn-title">CHARACTERS</span>
+                <span class="menu-btn-sub">Choose your soldier · one is a secret character</span>
+                <span class="menu-btn-arrow" aria-hidden="true">→</span>
+              </button>
+              <button class="menu-btn" id="btnVanguardLoadout" type="button">
+                <span class="menu-btn-title">GUNSMITH &amp; PERKS</span>
+                <span class="menu-btn-sub">Attachments, 9 perks, field upgrade and camos</span>
+                <span class="menu-btn-arrow" aria-hidden="true">→</span>
+              </button>
+              <button class="menu-btn" data-menu="settings" type="button">
+                <span class="menu-btn-title">SETTINGS</span>
+                <span class="menu-btn-sub">Controls, keybinds and interface</span>
+                <span class="menu-btn-arrow" aria-hidden="true">→</span>
+              </button>
+              <button class="menu-btn" data-menu="credits" type="button">
+                <span class="menu-btn-title">CREDITS</span>
+                <span class="menu-btn-sub">Models, licences and thanks</span>
+                <span class="menu-btn-arrow" aria-hidden="true">→</span>
+              </button>
+              <button class="menu-btn" id="btnHubBack" type="button">
+                <span class="menu-btn-title">← GAME HUB</span>
+                <span class="menu-btn-sub">Back to the three-game hub</span>
+                <span class="menu-btn-arrow" aria-hidden="true">→</span>
+              </button>
+            </nav>
+            <div id="menuLoad" class="menu-load">
+              <div class="load-track"><div id="menuLoadBar"></div></div>
+              <div id="menuLoadText">Preparing the compound…</div>
+            </div>
+            <div class="credits">Created by <strong>Nyan_Cat</strong> · <button class="credits-link" data-open-credits type="button">Credits &amp; licences</button></div>
+          </div>
+
+          <!-- Game screen: map + mode + Deploy -->
+          <div id="menuGame" class="menu-screen hidden">
+            <div class="menu-bar">
+              <button class="menu-back" data-back type="button">← MAIN MENU</button>
+              <span id="gameTitle" class="menu-title">SINGLEPLAYER · CHOOSE A MAP</span>
+            </div>
+            <div class="map-picker" role="group" aria-label="Choose a map">
+              <button class="map-card active" data-map="compound" type="button">
+                <span class="map-art compound" aria-hidden="true"></span>
+                <span class="map-info">
+                  <span class="map-name">Sector 7</span>
+                  <span class="map-desc">Golden-hour compound with a shooting range.</span>
+                  <span class="map-tag">RANGE · 5 TARGETS</span>
+                </span>
+              </button>
+              <button class="map-card" data-map="outpost" type="button">
+                <span class="map-art outpost" aria-hidden="true"></span>
+                <span class="map-info">
+                  <span class="map-name">Dune Outpost</span>
+                  <span class="map-desc">Sunset desert fort with six hostiles.</span>
+                  <span class="map-tag">HOSTILES · 6 ENEMIES</span>
+                </span>
+              </button>
+              <button class="map-card" data-map="resoforge" type="button">
+                <span class="map-art resoforge" aria-hidden="true"></span>
+                <span class="map-info">
+                  <span class="map-name">Resoforge Arena</span>
+                  <span class="map-desc">Close-quarters warehouse arena by Space_One (ResoForge).</span>
+                  <span class="map-tag">SKETCHFAB MAP · CLASSIC · ZOMBIES</span>
+                </span>
+              </button>
+              <button class="map-card" data-map="industrial" type="button">
+                <span class="map-art industrial" aria-hidden="true"></span>
+                <span class="map-info">
+                  <span class="map-name">Industrial Zone</span>
+                  <span class="map-desc">Wide factory island complex by novikto with roads, yards and workshops.</span>
+                  <span class="map-tag">SKETCHFAB MAP · CLASSIC · ZOMBIES</span>
+                </span>
+              </button>
+              <button class="map-card" data-map="tdm" type="button">
+                <span class="map-art tdm" aria-hidden="true"></span>
+                <span class="map-info">
+                  <span class="map-name">FPS TDM Arena</span>
+                  <span class="map-desc">Brick-and-concrete team deathmatch arena by Riyan with tight lanes and a raised centre.</span>
+                  <span class="map-tag">SKETCHFAB MAP · CLASSIC · ZOMBIES</span>
+                </span>
+              </button>
+              <button class="map-card" data-map="frost" type="button">
+                <span class="map-art frost" aria-hidden="true"></span>
+                <span class="map-info">
+                  <span class="map-name">Frost Ridge</span>
+                  <span class="map-desc">Snowed-in research base in the mountains.</span>
+                  <span class="map-tag">HOSTILES · 6 ENEMIES</span>
+                </span>
+              </button>
+              <button class="map-card" data-map="harbor" type="button">
+                <span class="map-art harbor" aria-hidden="true"></span>
+                <span class="map-info">
+                  <span class="map-name">Harbor Docks</span>
+                  <span class="map-desc">Night port with containers and a gantry crane.</span>
+                  <span class="map-tag">HOSTILES · 6 ENEMIES</span>
+                </span>
+              </button>
+              <button class="map-card" data-map="neon" type="button">
+                <span class="map-art neon" aria-hidden="true"></span>
+                <span class="map-info">
+                  <span class="map-name">Neon District</span>
+                  <span class="map-desc">Neon-lit city plaza with parked cars.</span>
+                  <span class="map-tag">HOSTILES · 6 ENEMIES</span>
+                </span>
+              </button>
+              <button class="map-card" data-map="ruins" type="button">
+                <span class="map-art ruins" aria-hidden="true"></span>
+                <span class="map-info">
+                  <span class="map-name">Jungle Ruins</span>
+                  <span class="map-desc">Overgrown temple, pillars and old shrines.</span>
+                  <span class="map-tag">HOSTILES · 6 ENEMIES</span>
+                </span>
+              </button>
+              <button class="map-card" data-map="battlefield" type="button">
+                <span class="map-art battlefield" aria-hidden="true"></span>
+                <span class="map-info">
+                  <span class="map-name">Battlefield</span>
+                  <span class="map-desc">Big open war map: hills, buildings, cover, three flags and gun pickups.</span>
+                  <span class="map-tag">BLUE VS RED · 3 FLAGS · PISTOL START</span>
+                </span>
+              </button>
+              <button class="map-card map-card-gg" data-map="gungame" type="button">
+                <span class="map-art gungame" aria-hidden="true"></span>
+                <span class="map-info">
+                  <span class="map-name">Gun Game Arena</span>
+                  <span class="map-desc">Neon colosseum built for the 40-gun ladder: open floor, ring cover, gun gates.</span>
+                  <span class="map-tag">GUN GAME HOME · 40 GUNS · ONE KILL EACH</span>
+                </span>
+              </button>
+              <button class="map-card map-card-sandbox" data-map="sandbox" type="button">
+                <span class="map-art sandbox" aria-hidden="true"></span>
+                <span class="map-info">
+                  <span class="map-name">Sandbox Yard</span>
+                  <span class="map-desc">Build your own match: bots, dummies, weapons, speed, weather and more.</span>
+                  <span class="map-tag">CUSTOM · 0–20 BOTS · TRAINING RANGE · SANDBOX</span>
+                </span>
+              </button>
+              <button class="map-card map-card-miku" data-map="mikulandia" type="button" hidden>
+                <span class="map-art mikulandia" aria-hidden="true"></span>
+                <span class="map-info">
+                  <span class="map-name">Miku Landia</span>
+                  <span class="map-desc">Teal, pink and white castle world with twin-tails, stages and music.</span>
+                  <span class="map-tag">SECRET · CASTLE · COURTYARD · STAGES</span>
+                </span>
+              </button>
+            </div>
+            <div id="mapRandomNote" class="map-random-note hidden">RANDOM DEPLOY ON · a random map is picked when you enter · click a map to turn it off</div>
+            <div id="spRecordLine" class="sp-record-line"></div>
+
+            <div id="spModeBar" class="sp-mode-bar">
+              <div class="sp-mode-map">
+                <span class="sp-mode-map-label">CHOSEN MAP</span>
+                <span id="spModeMapName" class="sp-mode-map-name">SECTOR 7</span>
+              </div>
+              <button id="spChangeMap" class="menu-back" type="button">← CHANGE MAP</button>
+            </div>
+
+            <div id="modePicker" class="mode-picker" role="group" aria-label="Game mode">
+              <span id="modeTitle" class="mode-title">CHOOSE A GAME MODE</span>
+              <div class="mode-list">
+                <button class="mode-card active" data-mode="classic" type="button"><span class="mode-name">Classic</span><span class="mode-desc">Map default</span></button>
+                <button class="mode-card mode-card-bf" data-mode="battlefield" type="button"><span class="mode-name">Battlefield</span><span class="mode-desc">Blue vs Red · flags · gun pickups</span></button>
+                <button class="mode-card" data-mode="endless" type="button"><span class="mode-name">Zombie Endless</span><span class="mode-desc">Never ends · gets harder</span></button>
+                <button class="mode-card" data-mode="waves" type="button"><span class="mode-name">Zombie Waves</span><span class="mode-desc">Rounds · easy start</span></button>
+                <button class="mode-card" data-mode="nightmare" type="button"><span class="mode-name">Nightmare</span><span class="mode-desc">Rounds · strong zombies</span></button>
+                <button class="mode-card mode-card-gg" data-mode="gungame" type="button"><span class="mode-name">Gun Game</span><span class="mode-desc">40 guns · new gun per kill</span></button>
+                <button class="mode-card mode-card-vg" data-mode="ffa" type="button"><span class="mode-name">Free-for-All</span><span class="mode-desc">Vanguard · 30 kills · streaks</span></button>
+                <button class="mode-card mode-card-vg" data-mode="domination" type="button"><span class="mode-name">Domination</span><span class="mode-desc">Vanguard · zones A B C · 200 pts</span></button>
+                <button class="mode-card mode-card-vg" data-mode="hardpoint" type="button"><span class="mode-name">Hardpoint</span><span class="mode-desc">Vanguard · moving hill · 200 pts</span></button>
+              </div>
+              <div id="modeNote" class="mode-note"></div>
+            </div>
+
+            <div id="sandboxPanel" class="sandbox-panel hidden" aria-label="Sandbox setup">
+              <div class="sb-head">
+                <span class="sb-title">SANDBOX SETUP · CHOOSE BEFORE YOU DEPLOY</span>
+                <button id="sbReset" class="sb-reset" type="button">RESET DEFAULTS</button>
+              </div>
+              <div class="sb-grid">
+                <label class="sb-field"><span class="sb-label">Bots <output id="sbBotsVal">6</output></span><input id="sbBots" type="range" min="0" max="20" step="1" value="6" /></label>
+                <label class="sb-field"><span class="sb-label">Bot difficulty</span><select id="sbDifficulty"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select></label>
+                <label class="sb-field"><span class="sb-label">Bot behaviour</span><select id="sbBehaviour"><option value="patrol">Patrol</option><option value="hold">Hold position</option><option value="rush">Rush</option><option value="mixed">Mixed</option><option value="passive">Passive (no shooting)</option></select></label>
+                <label class="sb-field"><span class="sb-label">Bot weapons</span><select id="sbBotWeapon"><option value="mixed">Mixed</option><option value="rifle">Rifles (M4 / AK)</option><option value="smg">SMG (MP5)</option><option value="shotgun">Shotgun (SPAS)</option><option value="sniper">Sniper</option></select></label>
+                <label class="sb-field"><span class="sb-label">Your loadout</span><select id="sbLoadout"><option value="all">All guns and knives</option><option value="rifle">M4A1 + knife</option><option value="smg">MP5 + karambit</option><option value="shotgun">SPAS + knife</option><option value="sniper">Sniper + karambit</option><option value="knives">Knives only</option></select></label>
+                <label class="sb-field"><span class="sb-label">Time of day</span><select id="sbTime"><option value="dawn">Dawn</option><option value="day">Day</option><option value="sunset">Sunset</option><option value="night">Night</option></select></label>
+                <label class="sb-field"><span class="sb-label">Move speed <output id="sbSpeedVal">100%</output></span><input id="sbSpeed" type="range" min="50" max="200" step="5" value="100" /></label>
+                <label class="sb-field"><span class="sb-label">Player health <output id="sbHealthVal">100</output></span><input id="sbHealth" type="range" min="25" max="300" step="25" value="100" /></label>
+                <label class="sb-field"><span class="sb-label">Training dummies <output id="sbDummiesVal">4</output></span><input id="sbDummies" type="range" min="0" max="12" step="1" value="4" /></label>
+                <label class="sb-field"><span class="sb-label">Weather</span><select id="sbWeather"><option value="clear">Clear</option><option value="rain">Rain</option><option value="snow">Snow</option><option value="fog">Fog</option></select></label>
+                <div class="sb-field sb-checks">
+                  <label class="sb-check"><input id="sbBotsRespawn" type="checkbox" checked /> Bots respawn</label>
+                  <label class="sb-check"><input id="sbLowGrav" type="checkbox" /> Low gravity</label>
+                  <label class="sb-check"><input id="sbInfAmmo" type="checkbox" /> Infinite ammo</label>
+                </div>
+              </div>
+              <div id="sbSummary" class="sb-summary"></div>
+            </div>
+
+            <div id="padChip" class="pad-chip" data-state="off" aria-live="polite">
+              <span class="pad-dot"></span>
+              <span id="padChipText">Controller ready: pair it by Bluetooth, then press a button. L stick move · R stick look · RT fire · LT aim · A jump · L3 sprint · B emote menu.</span>
+            </div>
+
+            <div id="mpPanel" class="mp-panel hidden" aria-label="Multiplayer 1 vs 1">
+              <div class="mp-head">
+                <span class="sb-title">MULTIPLAYER · 1 VS 1</span>
+                <span id="mpMapName" class="mp-map">SECTOR 7</span>
+              </div>
+              <div class="mp-row">
+                <button id="mpCreate" class="mp-btn primary" type="button">CREATE ROOM</button>
+                <span class="mp-or">OR</span>
+                <div class="mp-join-row">
+                  <input id="mpCodeInput" class="mp-input" type="text" maxlength="5" placeholder="CODE" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Room code" />
+                  <button id="mpJoin" class="mp-btn" type="button">JOIN ROOM</button>
+                </div>
+              </div>
+              <div id="mpStatus" class="mp-status" aria-live="polite">Create a room and share the 5-letter code. Your friend types the code and joins. No bots, first person only. One life each, no respawn — the first kill wins.</div>
+              <button id="mpManualToggle" class="mp-link" type="button">Room service blocked? Join with an invite code instead →</button>
+              <div id="mpManualBox" class="mp-manual hidden">
+                <p>No room service needed. The host copies an invite code from the waiting screen. Paste it here, then send the reply code back to the host.</p>
+                <textarea id="mpManualInput" class="mp-code" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Paste the invite code from the host here"></textarea>
+                <button id="mpManualJoin" class="mp-btn small primary" type="button">CREATE REPLY CODE</button>
+              </div>
+            </div>
+
+            <div class="enter-row">
+              <button id="enterBtn" disabled>
+                <span id="enterLabel">Loading…</span>
+                <span class="arrow">→</span>
+              </button>
+              <div class="load-wrap">
+                <div class="load-track"><div id="loadBar"></div></div>
+                <div id="loadText">Preparing the compound…</div>
+              </div>
+            </div>
+
+            <div id="shortHint" class="short-hint">WASD move · LMB fire · RMB aim · 1–5 guns · 6–7 knives · B emotes · G draw · V view · I inspect</div>
+
+            <div class="control-grid" aria-label="Controls">
+              <div class="ctrl"><div class="keys"><kbd data-bind="forward">W</kbd><kbd data-bind="left">A</kbd><kbd data-bind="back">S</kbd><kbd data-bind="right">D</kbd></div><span>Move</span></div>
+              <div class="ctrl"><div class="keys"><kbd data-bind="sprint">Shift</kbd></div><span>Sprint</span></div>
+              <div class="ctrl"><div class="keys"><kbd data-bind="jump">Space</kbd></div><span>Jump</span></div>
+              <div class="ctrl"><div class="keys"><kbd>Mouse</kbd></div><span>Look</span></div>
+              <div class="ctrl"><div class="keys"><kbd>LMB</kbd><kbd>RMB</kbd></div><span>Fire / Aim</span></div>
+              <div class="ctrl"><div class="keys"><kbd data-bind="reload">R</kbd><kbd data-bind="holster">G</kbd></div><span>Reload / draw</span></div>
+              <div class="ctrl"><div class="keys"><kbd data-bind="inspect">I</kbd></div><span>Inspect gun</span></div>
+              <div class="ctrl"><div class="keys"><kbd data-bind="slot1">1</kbd>–<kbd data-bind="slot5">5</kbd><kbd data-bind="slot6">6</kbd>–<kbd data-bind="slot7">7</kbd></div><span>Guns</span></div>
+              <div class="ctrl"><div class="keys"><kbd data-bind="emotes">B</kbd><kbd data-bind="view">V</kbd></div><span>Emotes / view</span></div>
+              <div class="ctrl"><div class="keys"><kbd data-bind="maps">P</kbd><kbd data-bind="settings">O</kbd></div><span>Maps / settings</span></div>
+            </div>
+
+            <div class="credits">Created by <strong>Nyan_Cat</strong></div>
+          </div>
+
+          <!-- Characters screen -->
+          <div id="menuChars" class="menu-screen hidden">
+            <div class="menu-bar">
+              <button class="menu-back" data-back type="button">← MAIN MENU</button>
+              <span class="menu-title">CHARACTERS · CHOOSE YOUR SOLDIER</span>
+            </div>
+            <div class="char-grid" role="group" aria-label="Choose your soldier">
+              <button class="char-card" data-char="man" type="button" aria-pressed="false">
+                <span class="char-shot-wrap"><img class="char-shot" data-char-shot="man" alt="" /></span>
+                <span class="char-info">
+                  <span class="char-name">Man · SWAT soldier</span>
+                  <span class="char-desc">Dark tactical gear and a visor. Holds the gun with both hands.</span>
+                  <span class="char-badge">SELECTED</span>
+                </span>
+              </button>
+              <button class="char-card" data-char="woman" type="button" aria-pressed="false">
+                <span class="char-shot-wrap"><img class="char-shot" data-char-shot="woman" alt="" /></span>
+                <span class="char-info">
+                  <span class="char-name">Woman · Field soldier</span>
+                  <span class="char-desc">Light field uniform. Holds the gun with both hands.</span>
+                  <span class="char-badge">SELECTED</span>
+                </span>
+              </button>
+              <button class="char-card" data-char="chunli" type="button" aria-pressed="false">
+                <span class="char-shot-wrap"><img class="char-shot" data-char-shot="chunli" alt="" /></span>
+                <span class="char-info">
+                  <span class="char-name">Chun-Li · Skirmish fighter</span>
+                  <span class="char-desc">Blue qipao with gold trim and spiked bracelets. Holds the gun with both hands.</span>
+                  <span class="char-badge">SELECTED</span>
+                </span>
+              </button>
+              <button class="char-card" data-char="military" type="button" aria-pressed="false">
+                <span class="char-shot-wrap"><img class="char-shot" data-char-shot="military" alt="" /></span>
+                <span class="char-info">
+                  <span class="char-name">Military Man · Army soldier</span>
+                  <span class="char-desc">Camo army uniform, dark gloves and boots. Holds the gun with both hands.</span>
+                  <span class="char-badge">SELECTED</span>
+                </span>
+              </button>
+              <div class="char-card char-card-miku locked" id="mikuCard" data-char="miku" aria-label="Hatsune Miku, secret character">
+                <span class="char-shot-wrap">
+                  <img class="char-shot" data-char-shot="miku" alt="" />
+                  <span class="char-lock-art" aria-hidden="true">?</span>
+                </span>
+                <span class="char-info">
+                  <span class="char-name">Hatsune Miku · Fan character</span>
+                  <span class="char-desc" id="mikuDesc">Locked. Enter the secret promo code to unlock her.</span>
+                  <span class="char-badge">SELECTED</span>
+                  <span class="char-lock-badge" id="mikuLockBadge">LOCKED</span>
+                  <form id="mikuCodeForm" class="miku-code-form" autocomplete="off">
+                    <input id="mikuCodeInput" class="miku-code-input" type="text" placeholder="Promo code" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Promo code" />
+                    <button id="mikuCodeBtn" class="miku-code-btn" type="submit">UNLOCK</button>
+                  </form>
+                  <span id="mikuCodeMsg" class="miku-code-msg" role="status" aria-live="polite"></span>
+                  <span id="mikuSecretNote" class="miku-secret-note">Secret code unlocks a character</span>
+                </span>
+              </div>
+            </div>
+            <div id="charPickNote" class="char-note">Your choice is saved on this device. In third person this character is your body; in first person you see their arm colours. Armed enemies and bots use the Forest soldier model, so they look different from you. Zombies use the Zombie model by piRat / GrimZu.</div>
+            <div class="credits">Created by <strong>Nyan_Cat</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- In-game HUD -->
+      <div id="hud" class="hidden" aria-hidden="true">
+        <header class="hud-top">
+          <div class="brand" data-ui-el="brand">
+            <div class="brand-mark"></div>
+            <div>
+              <div class="brand-title"><span id="brandTitle">OPERATION VANGUARD</span></div>
+              <div id="brandSub" class="brand-sub">SECTOR 7 · HP 100</div>
+            </div>
+            <div class="hp-track"><div id="hpFill" class="hp-fill"></div></div>
+          </div>
+          <div class="top-right" data-ui-el="topRight">
+            <div class="status">
+              <span id="scoreChip" class="score-chip">SCORE <b id="scoreVal">0</b></span>
+              <span class="sep"></span>
+              <span id="stance" class="stance">STANDING</span>
+              <span class="sep"></span>
+              <span id="speed" class="speed">0.0 m/s</span>
+              <span class="sep sep-fps"></span>
+              <span id="fps" class="speed">60 fps</span>
+            </div>
+            <button id="btnMap" class="map-btn" type="button" title="Choose a map (P)">MAPS</button>
+            <button id="btnSettings" class="map-btn" type="button" title="Settings (O)">SETTINGS</button>
+          </div>
+        </header>
+
+        <div id="missionChip" class="mission-chip" data-map="compound" data-ui-el="chip">
+          <span class="mc-dot"></span>
+          <span id="missionText">RANGE · 0 PTS · 0%</span>
+        </div>
+
+        <!-- Battlefield: team score bar, flag markers and gun pickup prompt -->
+        <div id="bfBar" class="bf-bar hidden" aria-hidden="true">
+          <div class="bf-row">
+            <span class="bf-team blue">BLUE</span>
+            <b id="bfBlueScore" class="bf-score blue">0</b>
+            <div class="bf-track"><div id="bfBlueFill" class="bf-fill blue"></div><div id="bfRedFill" class="bf-fill red"></div></div>
+            <b id="bfRedScore" class="bf-score red">0</b>
+            <span class="bf-team red">RED</span>
+          </div>
+          <div class="bf-meta">
+            <span id="bfGoal">FIRST TO 30</span>
+            <span class="bf-flags"><span class="bf-flag" data-flag="A">A</span><span class="bf-flag" data-flag="B">B</span><span class="bf-flag" data-flag="C">C</span></span>
+          </div>
+        </div>
+        <div id="bfMarkers" class="bf-markers hidden" aria-hidden="true"></div>
+        <button id="pickupPrompt" class="pickup-prompt hidden" type="button"><kbd id="pickupKey">E</kbd><span id="pickupText">PICK UP</span></button>
+
+        <!-- Multiplayer 1v1: kill score bar for both players, link status and kill feed -->
+        <div id="mpBar" class="mp-bar hidden" aria-hidden="true">
+          <div class="bf-row">
+            <span class="bf-team blue">YOU</span>
+            <b id="mpMyScore" class="bf-score blue">0</b>
+            <div class="bf-track"><div id="mpMyFill" class="bf-fill blue"></div><div id="mpTheirFill" class="bf-fill red"></div></div>
+            <b id="mpTheirScore" class="bf-score red">0</b>
+            <span class="bf-team red">RIVAL</span>
+          </div>
+          <div class="bf-meta">
+            <span id="mpGoal">ONE LIFE · FIRST KILL WINS · 1 VS 1</span>
+            <span id="mpMeta">LINK …</span>
+          </div>
+        </div>
+        <div id="mpFeed" class="mp-feed hidden" aria-live="polite"></div>
+
+        <div id="hintToast" class="toast">
+          Click the view to capture the mouse — or drag to look. Press 1–5 for guns, G to draw, V for first person, B for emotes.
+        </div>
+
+        <!-- Crosshair + hit marker -->
+        <div id="crosshair" aria-hidden="true">
+          <span class="ch-line ch-t"></span>
+          <span class="ch-line ch-b"></span>
+          <span class="ch-line ch-l"></span>
+          <span class="ch-line ch-r"></span>
+          <span class="ch-dot"></span>
+        </div>
+        <div id="hitMarker" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <div id="scorePop" class="score-pop" aria-hidden="true"></div>
+
+        <!-- Scope overlay (sniper, prism and PSO scopes) -->
+        <div id="scopeOverlay" aria-hidden="true">
+          <div class="scope-mask"></div>
+          <div class="scope-lens"></div>
+          <svg class="scope-reticle" viewBox="-100 -100 200 200" aria-hidden="true">
+            <g class="ret ret-sniper">
+              <line x1="-100" y1="0" x2="-5" y2="0" />
+              <line x1="5" y1="0" x2="100" y2="0" />
+              <line x1="0" y1="-100" x2="0" y2="-5" />
+              <line x1="0" y1="5" x2="0" y2="100" />
+              <line class="thick" x1="-5" y1="0" x2="5" y2="0" />
+              <line class="thick" x1="0" y1="-5" x2="0" y2="5" />
+              <line class="thick" x1="-34" y1="-34" x2="-22" y2="-22" />
+              <line class="thick" x1="34" y1="-34" x2="22" y2="-22" />
+              <line class="thick" x1="-34" y1="34" x2="-22" y2="22" />
+              <line class="thick" x1="34" y1="34" x2="22" y2="22" />
+              <g class="dots">
+                <circle cx="0" cy="12" r="1.1" /><circle cx="0" cy="24" r="1.1" /><circle cx="0" cy="36" r="1.1" /><circle cx="0" cy="48" r="1.05" /><circle cx="0" cy="60" r="1" />
+                <circle cx="-12" cy="0" r="1.1" /><circle cx="-24" cy="0" r="1.1" /><circle cx="-36" cy="0" r="1.1" /><circle cx="-48" cy="0" r="1.05" />
+                <circle cx="12" cy="0" r="1.1" /><circle cx="24" cy="0" r="1.1" /><circle cx="36" cy="0" r="1.1" /><circle cx="48" cy="0" r="1.05" />
+              </g>
+            </g>
+            <g class="ret ret-prism">
+              <line x1="-100" y1="0" x2="-38" y2="0" />
+              <line x1="38" y1="0" x2="100" y2="0" />
+              <line x1="0" y1="42" x2="0" y2="100" />
+              <path class="chev" d="M -10 6 L 0 -5 L 10 6" />
+              <line x1="-4" y1="3" x2="4" y2="3" />
+              <g class="dots">
+                <circle cx="0" cy="20" r="1.2" /><circle cx="0" cy="40" r="1.2" /><circle cx="0" cy="58" r="1.1" />
+                <circle cx="-14" cy="0" r="1.2" /><circle cx="14" cy="0" r="1.2" />
+              </g>
+            </g>
+            <g class="ret ret-pso">
+              <line x1="-100" y1="0" x2="-8" y2="0" />
+              <line x1="8" y1="0" x2="100" y2="0" />
+              <line x1="0" y1="-100" x2="0" y2="-8" />
+              <line x1="0" y1="8" x2="0" y2="100" />
+              <path class="chev" d="M -9 4 L 0 -6 L 9 4" />
+              <g class="dots">
+                <circle cx="0" cy="14" r="1.1" /><circle cx="0" cy="28" r="1.1" /><circle cx="0" cy="42" r="1.1" /><circle cx="0" cy="56" r="1" />
+              </g>
+              <g class="ladder">
+                <line x1="-54" y1="-44" x2="-34" y2="-44" /><line x1="-54" y1="-24" x2="-30" y2="-24" /><line x1="-54" y1="-4" x2="-26" y2="-4" />
+                <line x1="-54" y1="16" x2="-30" y2="16" /><line x1="-54" y1="36" x2="-36" y2="36" /><line x1="-54" y1="56" x2="-42" y2="56" />
+                <line x1="-54" y1="-52" x2="-54" y2="64" />
+              </g>
+            </g>
+            <circle class="ret-dot" cx="0" cy="0" r="1.6" />
+          </svg>
+          <div class="scope-ring"></div>
+          <div class="scope-glare"></div>
+          <div class="scope-tag" id="scopeTag">8× SCOPE</div>
+        </div>
+
+        <footer class="hud-bottom">
+          <div class="panel help">
+            <div class="panel-head">CONTROLS</div>
+            <div class="help-group help-kbm">
+              <div class="help-row"><kbd data-bind="forward">W</kbd><kbd data-bind="left">A</kbd><kbd data-bind="back">S</kbd><kbd data-bind="right">D</kbd><span>Move</span><kbd data-bind="sprint">Shift</kbd><span>Sprint</span></div>
+              <div class="help-row"><kbd data-bind="jump">Space</kbd><span>Jump</span><kbd data-bind="reload">R</kbd><span>Reload</span><kbd data-bind="fire">F</kbd><span>Fire</span></div>
+              <div class="help-row"><kbd>LMB</kbd><span>Fire</span><kbd>RMB</kbd><span>Aim</span></div>
+              <div class="help-row"><kbd data-bind="slot1">1</kbd>–<kbd data-bind="slot5">5</kbd><span>Guns</span><kbd data-bind="slot6">6</kbd>–<kbd data-bind="slot7">7</kbd><span>Knives</span></div>
+              <div class="help-row"><kbd data-bind="holster">G</kbd><span>Draw / holster</span><kbd data-bind="emotes">B</kbd><span>Emotes</span></div>
+              <div class="help-row"><kbd data-bind="view">V</kbd><span>1P / 3P</span><kbd data-bind="maps">P</kbd><span>Maps</span></div>
+              <div class="help-row"><kbd data-bind="settings">O</kbd><span>Settings</span><kbd data-bind="hud">H</kbd><span>HUD</span></div>
+              <div class="help-row"><kbd data-bind="inspect">I</kbd><span>Inspect gun</span><kbd data-bind="emote1">Z</kbd><span>Wave</span></div>
+            </div>
+            <div class="help-group help-touch">
+              <div class="help-row"><kbd>L drag</kbd><span>Move</span><kbd>R drag</kbd><span>Look</span></div>
+              <div class="help-row"><kbd>FIRE</kbd><span>Shoot</span><kbd>AIM</kbd><span>Zoom</span></div>
+              <div class="help-row"><kbd>JUMP</kbd><span>Jump</span><kbd>RUN</kbd><span>Sprint</span></div>
+              <div class="help-row"><kbd>TAP</kbd><span>Pick up gun</span><kbd>MAPS</kbd><span>Map menu</span></div>
+            </div>
+            <div class="help-group help-pad">
+              <div class="help-row"><kbd>L stick</kbd><span>Move</span><kbd>R stick</kbd><span>Look</span></div>
+              <div class="help-row"><kbd>RT</kbd><span>Fire</span><kbd>LT</kbd><span>Aim</span><kbd>L3</kbd><span>Sprint</span></div>
+              <div class="help-row"><kbd>A</kbd><span>Jump / pick up</span><kbd>B</kbd><span>Emote menu</span></div>
+              <div class="help-row"><kbd>LB</kbd><kbd>RB</kbd><span>Weapon</span><kbd>Y</kbd><span>Holster</span></div>
+              <div class="help-row"><kbd>X</kbd><span>Reload</span><kbd>Back</kbd><span>View</span></div>
+              <div class="help-row"><kbd>D-pad</kbd><span>Quick emotes</span></div>
+            </div>
+          </div>
+
+          <div class="emotes" role="group" aria-label="Emotes" data-ui-el="emotes">
+            <button id="btnEmotes" class="emote" title="Choose an emote (B)"><kbd data-bind="emotes">B</kbd><span>Emotes</span></button>
+            <button id="btnMedkit" class="emote" title="Use a medkit (K)"><kbd data-bind="medkit">K</kbd><span>Medkit ×2</span></button>
+          </div>
+
+          <div id="weaponPanel" class="panel weapon-panel holstered" data-ui-el="weapon">
+            <div class="wp-head">
+              <span class="wp-title"><img id="weaponIcon" class="wp-icon" alt="" /><span id="weaponName">M4A1 CARBINE</span></span>
+              <span id="weaponMode" class="wp-mode">AUTO</span>
+            </div>
+            <div class="wp-ammo-row">
+              <div class="wp-ammo"><span id="ammoMag">30</span><span id="ammoSlash" class="wp-slash">/</span><span id="ammoReserve">150</span></div>
+              <div id="weaponState" class="wp-state">HOLSTERED</div>
+            </div>
+            <div class="wp-slots" id="weaponSlots" role="group" aria-label="Weapons">
+              <button class="wslot" data-slot="0" title="M4A1 Carbine (1)"><kbd>1</kbd></button>
+              <button class="wslot" data-slot="1" title="AK-47 (2)"><kbd>2</kbd></button>
+              <button class="wslot" data-slot="2" title="MP5 SMG (3)"><kbd>3</kbd></button>
+              <button class="wslot" data-slot="3" title="SPAS-12 Shotgun (4)"><kbd>4</kbd></button>
+              <button class="wslot" data-slot="4" title="Intervention Sniper (5)"><kbd>5</kbd></button>
+              <button class="wslot" data-slot="5" title="Combat Knife (6)"><kbd>6</kbd></button>
+              <button class="wslot" data-slot="6" title="Karambit (7)"><kbd>7</kbd></button>
+            </div>
+            <div id="ggStrip" class="gg-strip hidden" aria-live="polite">
+              <div class="gg-top">
+                <span class="gg-tag">GUN GAME</span>
+                <span id="ggStep" class="gg-step">1 / 40</span>
+              </div>
+              <div class="gg-row">
+                <img id="ggCurIcon" class="gg-icon" alt="" />
+                <span class="gg-lbl">NOW</span>
+                <b id="ggCurName" class="gg-name">PISTOL 1</b>
+              </div>
+              <div class="gg-row gg-row-next">
+                <img id="ggNextIcon" class="gg-icon" alt="" />
+                <span class="gg-lbl">NEXT</span>
+                <b id="ggNextName" class="gg-name">PISTOL 2</b>
+                <span id="ggKills" class="gg-kills">· 1 KILL</span>
+              </div>
+              <div class="gg-bar"><div id="ggBar" class="gg-bar-fill"></div></div>
+            </div>
+            <div class="wp-foot">
+              <span id="viewMode">3RD PERSON</span>
+              <span id="hits">HITS 0</span>
+            </div>
+            <div class="wp-actions">
+              <button id="btnView" class="wp-btn" title="Toggle first / third person (V)"><kbd data-bind="view">V</kbd><span>VIEW</span></button>
+              <button id="btnHolster" class="wp-btn" title="Draw or holster weapon (G)"><kbd data-bind="holster">G</kbd><span>DRAW</span></button>
+              <button id="btnReload" class="wp-btn" title="Reload (R)"><kbd data-bind="reload">R</kbd><span>RELOAD</span></button>
+              <button id="btnInspect" class="wp-btn" title="Inspect weapon (I)"><kbd data-bind="inspect">I</kbd><span>INSPECT</span></button>
+            </div>
+          </div>
+        </footer>
+
+        <!-- Emote chooser (opened with B) -->
+        <div id="emoteMenu" class="emote-menu hidden" aria-hidden="true">
+          <div class="emote-card" role="dialog" aria-modal="true" aria-label="Choose an emote">
+            <div class="emote-card-head">
+              <span class="emote-card-title">CHOOSE AN EMOTE</span>
+              <span class="emote-card-close"><span class="ec-kbm"><kbd>1</kbd>–<kbd>6</kbd> pick · <kbd data-bind="emotes">B</kbd> close</span><span class="ec-touch">Tap an emote · tap outside to close</span><span class="ec-pad"><kbd>D-pad</kbd> pick · <kbd>A</kbd> use · <kbd>B</kbd> close</span></span>
+            </div>
+            <div class="emote-grid" role="group" aria-label="Emotes">
+              <button class="emote-item" data-emote="Wave" aria-pressed="false"><kbd>1</kbd><span class="emote-label">Wave<small>Quick greeting</small></span></button>
+              <button class="emote-item" data-emote="Salute" aria-pressed="false"><kbd>2</kbd><span class="emote-label">Salute<small>Show respect</small></span></button>
+              <button class="emote-item" data-emote="Dance" data-loop="1" aria-pressed="false"><kbd>3</kbd><span class="emote-label">Dance<small>Loops until you move</small></span></button>
+              <button class="emote-item" data-emote="Look Around" data-loop="1" aria-pressed="false"><kbd>4</kbd><span class="emote-label">Look around<small>Loops until you move</small></span></button>
+              <button class="emote-item" data-emote="Cheering" aria-pressed="false"><kbd>5</kbd><span class="emote-label">Cheer<small>Celebrate</small></span></button>
+              <button class="emote-item" data-emote="Clapping" aria-pressed="false"><kbd>6</kbd><span class="emote-label">Clap<small>Slow applause</small></span></button>
+            </div>
+            <div class="emote-card-foot"><span class="ec-kbm">Quick keys: <kbd data-bind="emote1">Z</kbd> Wave · <kbd data-bind="emote2">X</kbd> Salute · <kbd data-bind="emote3">C</kbd> Dance · <kbd data-bind="emote4">N</kbd> Cheer</span><span class="ec-touch">Tap an emote to play it · tap outside the card to close</span><span class="ec-pad">D-pad: Wave, Salute, Dance, Look around · A use · B close</span></div>
+          </div>
+        </div>
+
+        <div id="padHint" class="pad-hint" aria-hidden="true">
+          <span class="pad-dot"></span>
+          <span><strong id="padHintName">Controller</strong> · L stick move · R stick look · RT fire · LT aim · A jump / pick up · L3 sprint · LB/RB weapon · Y holster · X reload · Back view · B emote menu · D-pad quick emotes</span>
+        </div>
+      </div>
+
+      <!-- Touch controls (shown on touch devices) -->
+      <div id="touchUI" class="hidden" aria-hidden="true">
+        <div id="stickBase" class="stick-base"><div id="stickKnob" class="stick-knob"></div></div>
+        <div class="touch-actions" data-ui-el="touch">
+          <div class="touch-row">
+            <button id="touchAds" class="touch-btn small">AIM</button>
+            <button id="touchSprint" class="touch-btn small">RUN</button>
+          </div>
+          <div class="touch-row">
+            <button id="touchMedkit" class="touch-btn medkit" type="button" aria-label="Use medkit">
+              <span class="tk-icon" aria-hidden="true">
+                <svg viewBox="0 0 32 32" focusable="false" aria-hidden="true">
+                  <path d="M11 8V6.5A2.5 2.5 0 0 1 13.5 4h5A2.5 2.5 0 0 1 21 6.5V8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+                  <rect x="3" y="8" width="26" height="20" rx="4.5" fill="currentColor"/>
+                  <path d="M14 12h4v4h4v4h-4v4h-4v-4h-4v-4h4z" fill="#e0392f"/>
+                </svg>
+              </span>
+              <span class="tk-label">MEDKIT</span>
+              <span class="tk-count" aria-hidden="true">2</span>
+              <span class="tk-progress" aria-hidden="true"></span>
+            </button>
+            <button id="touchJump" class="touch-btn medium">JUMP</button>
+            <button id="touchFire" class="touch-btn fire">FIRE</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings menu -->
+      <div id="settingsMenu" class="settings-menu hidden" aria-hidden="true">
+        <div class="settings-card" role="dialog" aria-modal="true" aria-label="Settings">
+          <div class="settings-head">
+            <span class="settings-title">SETTINGS</span>
+            <div class="settings-tabs" role="tablist">
+              <button class="stab active" data-tab="controls" type="button" role="tab">Controls</button>
+              <button class="stab" data-tab="keybinds" type="button" role="tab">Keybinds</button>
+              <button class="stab" data-tab="ui" type="button" role="tab">Interface</button>
+              <button class="stab" data-tab="credits" type="button" role="tab">Credits</button>
+            </div>
+            <button id="btnSettingsClose" class="settings-close" type="button" aria-label="Close settings">✕</button>
+          </div>
+          <div class="settings-body">
+            <div class="settings-pane active" data-pane="controls">
+              <div class="set-row">
+                <div class="set-label"><strong>Randomized deploy</strong><small>Each deploy picks a random map and shuffles the hostile spawn points.</small></div>
+                <div class="set-ctl"><input id="setRandomize" type="checkbox" class="switch" /></div>
+              </div>
+              <div class="set-row">
+                <div class="set-label"><strong>Mouse look speed</strong><small>How fast the view turns with the mouse.</small></div>
+                <div class="set-ctl"><input id="setMouseSens" type="range" min="0.4" max="2.5" step="0.05" /><output id="setMouseSensVal" class="set-val">1.00</output></div>
+              </div>
+              <div class="set-row">
+                <div class="set-label"><strong>Touch look speed</strong><small>How fast the view turns when you drag on a phone.</small></div>
+                <div class="set-ctl"><input id="setTouchSens" type="range" min="1" max="5" step="0.1" /><output id="setTouchSensVal" class="set-val">2.4</output></div>
+              </div>
+              <div class="set-row">
+                <div class="set-label"><strong>Invert look Y</strong><small>Push up to look down.</small></div>
+                <div class="set-ctl"><input id="setInvertY" type="checkbox" class="switch" /></div>
+              </div>
+              <div class="set-row">
+                <div class="set-label"><strong>Touch stick side</strong><small>Which side you drag to move. The other side turns the view.</small></div>
+                <div class="set-ctl seg" role="group" aria-label="Touch stick side">
+                  <button type="button" class="seg-btn active" data-stickside="left">Move left</button>
+                  <button type="button" class="seg-btn" data-stickside="right">Move right</button>
+                </div>
+              </div>
+              <div class="set-row">
+                <div class="set-label"><strong>Joystick size</strong><small>Size of the touch move stick.</small></div>
+                <div class="set-ctl"><input id="setStickSize" type="range" min="0.8" max="1.4" step="0.05" /><output id="setStickSizeVal" class="set-val">100%</output></div>
+              </div>
+              <div class="set-row">
+                <div class="set-label"><strong>Field of view</strong><small>Wider shows more of the map. 60 is the default.</small></div>
+                <div class="set-ctl"><input id="setFov" type="range" min="55" max="80" step="1" /><output id="setFovVal" class="set-val">60°</output></div>
+              </div>
+              <div class="set-row">
+                <div class="set-label"><strong>Sound volume</strong><small>Gun, hit and reload sounds.</small></div>
+                <div class="set-ctl"><input id="setVolume" type="range" min="0" max="100" step="1" /><output id="setVolumeVal" class="set-val">70%</output></div>
+              </div>
+              <div class="set-row">
+                <div class="set-label"><strong>Mute sound</strong><small>Silence all game sounds.</small></div>
+                <div class="set-ctl"><input id="setMuted" type="checkbox" class="switch" /></div>
+              </div>
+              <div class="set-note">Controller: L stick move · R stick look · RT fire · LT aim · A jump · L3 sprint · LB/RB weapon · Y holster · X reload · Back view · B emote menu · D-pad quick emotes.</div>
+              <div class="set-actions"><button id="btnResetControls" class="set-btn" type="button">Reset controls</button></div>
+            </div>
+
+            <div class="settings-pane" data-pane="keybinds">
+              <div class="set-note">Click a key button, then press the new key. Press Esc to cancel. If the key is already used, the two keys swap.</div>
+              <div id="kbList" class="kb-list"></div>
+              <div class="set-actions"><button id="btnResetKeys" class="set-btn" type="button">Reset keybinds</button></div>
+            </div>
+
+            <div class="settings-pane" data-pane="ui">
+              <div class="set-row">
+                <div class="set-label"><strong>UI size</strong><small>Makes the HUD and the touch buttons smaller or bigger.</small></div>
+                <div class="set-ctl"><input id="setUiScale" type="range" min="0.6" max="1.2" step="0.05" /><output id="setUiScaleVal" class="set-val">100%</output></div>
+              </div>
+              <div class="set-row">
+                <div class="set-label"><strong>HUD position</strong><small>Move HUD panels and touch buttons to any place on the screen.</small></div>
+                <div class="set-ctl"><button id="btnMoveUi" class="set-btn" type="button">Move HUD…</button></div>
+              </div>
+              <div class="set-row">
+                <div class="set-label"><strong>HUD layout</strong><small>Put every HUD panel back in its normal place.</small></div>
+                <div class="set-ctl"><button id="btnResetUi" class="set-btn" type="button">Reset layout</button></div>
+              </div>
+              <div class="set-row">
+                <div class="set-label"><strong>Show FPS counter</strong><small>Shows the frame rate in the top bar.</small></div>
+                <div class="set-ctl"><input id="setShowFps" type="checkbox" class="switch" /></div>
+              </div>
+              <div class="set-row">
+                <div class="set-label"><strong>Show crosshair</strong><small>The aim marker in the middle of the screen.</small></div>
+                <div class="set-ctl"><input id="setCrosshair" type="checkbox" class="switch" /></div>
+              </div>
+              <div class="set-row">
+                <div class="set-label"><strong>High quality effects</strong><small>Ambient shadows and glow. Turn off for more speed on slow phones.</small></div>
+                <div class="set-ctl"><input id="setHighFx" type="checkbox" class="switch" /></div>
+              </div>
+              <div class="set-note">UI size shrinks the top bar, the mission chip, the weapon panel, the emote button and the touch action buttons. The joystick is not changed.</div>
+            </div>
+
+            <div class="settings-pane" data-pane="credits">
+              <div class="credits-block">
+                <div class="credits-name">OPERATION VANGUARD</div>
+                <p class="credits-sub">Crossover of Operation Nightfall and Project Vanguard · December 2026</p>
+                <div class="credit-row"><span class="credit-role">Created by</span><strong>Nyan_Cat</strong><span class="credit-what">Game design, code, maps, weapons, UI and sound. Operation Vanguard joins Operation Nightfall (maps, soldiers, zombies, Battlefield, Gun Game, 1v1, touch controls) with Project Vanguard (gunsmith attachments, killstreaks, perks, field upgrades, recoil, wallballistics and procedural sound). Both source games were created by Nyan_Cat.</span></div>
+                <div class="credit-row"><span class="credit-role">Crossover code</span><strong>Operation Vanguard layer</strong><span class="credit-what">The hub, shared Nyan_Cat profile, gunsmith and perk menu, killstreak and field-upgrade logic, radar, Vanguard audio synth, and FFA / Domination / Hardpoint rules are new code for this project. Project Vanguard rules and values were adapted from the Project Vanguard build; Operation Nightfall rules, maps, HUD and controls stay in place.</span></div>
+                <div class="credit-row"><span class="credit-role">Characters</span><strong>Character models by Quaternius (CC0)</strong><span class="credit-what">“Ultimate Modular Men” (Swat soldier) and “Ultimate Modular Women” (Soldier), CC0 1.0. Packed into compact GLB files for the web; the zombie animation clips come from the “Zombie Apocalypse Kit” (CC0) and are retargeted to the piRat / GrimZu Zombie. <a href="/assets/chars/QUATERNIUS_CHARS_LICENSE.txt" target="_blank" rel="noopener">Licence</a> · <a href="https://quaternius.com" target="_blank" rel="noopener">quaternius.com</a></span></div>
+                <div class="credit-row"><span class="credit-role">Character</span><strong>“chun-li fortnite skin” by that kid · CC Attribution (CC BY 4.0)</strong><span class="credit-what">This work is based on “chun-li fortnite skin” (https://sketchfab.com/3d-models/chun-li-fortnite-skin-9c382f116b2f4ffcb75b436d4ace13d5) by that kid (https://sketchfab.com/PeelyPerson) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Playable as Chun-Li; the 36 game animation clips are retargeted to her skeleton and her textures are resized for the web. <a href="/assets/chars/CHUNLI_LICENSE.txt" target="_blank" rel="noopener">Licence</a> · <a href="https://sketchfab.com/PeelyPerson" target="_blank" rel="noopener">sketchfab.com/PeelyPerson</a></span></div>
+                <div class="credit-row"><span class="credit-role">Character</span><strong>“Military Man - Army Man Soldier” by TimeSquadStudios · CC Attribution (CC BY 4.0)</strong><span class="credit-what">This work is based on “Military Man - Army Man Soldier” (https://sketchfab.com/3d-models/military-man-army-man-soldier-eb61c5c8ac4e42d08776fe0e405eaeba) by TimeSquadStudios (https://sketchfab.com/TimeSquadStudios) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Playable as Military Man; skinned to the game rig with the 36 game animation clips, and his textures are resized and re-encoded as JPEG for the web. <a href="/assets/chars/MILITARY_MAN_LICENSE.txt" target="_blank" rel="noopener">Licence</a> · <a href="https://sketchfab.com/TimeSquadStudios" target="_blank" rel="noopener">sketchfab.com/TimeSquadStudios</a></span></div>
+                <div class="credit-row"><span class="credit-role">Human enemies</span><strong>“Forest soldier (outdated)” by buh · CC Attribution (CC BY 4.0)</strong><span class="credit-what">This work is based on “Forest soldier (outdated)” (https://sketchfab.com/3d-models/forest-soldier-outdated-b265975196394070837366de9a0ddb7c) by buh (https://sketchfab.com/buh-late) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Used for the human enemies and bots in Classic, Battlefield and Gun Game. The 8192×8192 textures are resized to 2048/1024 JPEG and the 36 game animation clips are retargeted to its skeleton. <a href="/assets/chars/FOREST_SOLDIER_LICENSE.txt" target="_blank" rel="noopener">Licence</a> · <a href="https://sketchfab.com/buh-late" target="_blank" rel="noopener">sketchfab.com/buh-late</a></span></div>
+                <div class="credit-row"><span class="credit-role">Zombies</span><strong>“Zombie” by πRat (piRat / GrimZu) · CC Attribution (CC BY 4.0)</strong><span class="credit-what">This work is based on “Zombie” (https://sketchfab.com/3d-models/zombie-0541416bd635486f95cb3d44f8f676c1) by πRat (https://sketchfab.com/GrimZu) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). All zombies in Zombie Endless, Zombie Waves and Nightmare use this model. The static mesh is scaled to 1.80 m, skinned to a fitted skeleton and the existing zombie clips are retargeted to it; its textures are resized and re-encoded as JPEG for the web. <a href="/assets/chars/ZOMBIE_PIRAT_LICENSE.txt" target="_blank" rel="noopener">Licence</a> · <a href="https://sketchfab.com/GrimZu" target="_blank" rel="noopener">sketchfab.com/GrimZu</a></span></div>
+                <div class="credit-row"><span class="credit-role">Fan character</span><strong>Hatsune Miku · fan character</strong><span class="credit-what">Secret unlockable character (code miku4). The “Hatsune Miku” model by Tigerar1 (Sketchfab Standard licence) has no bones, so tools/bake_miku.py scales it to 1.78 m and skins it to the game's 62-joint character rig; walk, idle and shoot clips move her arms and legs, the twin-tails and face follow her head, and both hands keep the gun IK. Her gun colour skins, synth gun sounds and the Miku Landia map are fan-made for this project with code and Web Audio only; no Crypton Future Media or Piapro assets are included. Hatsune Miku is a fan character; all rights belong to Crypton Future Media and Piapro. This game is not affiliated with or endorsed by them.</span></div>
+                <div class="credit-row"><span class="credit-role">Miku model</span><strong>“Hatsune Miku” by Tigerar1 · Sketchfab Standard licence</strong><span class="credit-what">This work uses “Hatsune Miku” (<a href="https://sketchfab.com/3d-models/hatsune-miku-34f3e7daa4c64c8a8000ae7f90b01ceb" target="_blank" rel="noopener">sketchfab.com</a>) by Tigerar1 (<a href="https://sketchfab.com/allanromanreyes" target="_blank" rel="noopener">sketchfab.com/allanromanreyes</a>), licensed under Sketchfab Standard (<a href="https://sketchfab.com/licenses" target="_blank" rel="noopener">sketchfab.com/licenses</a>). The source ZIP is 148,084 bytes (SHA-256 031a962665d9acd3c8a3252210990fb47020953b1f5d996e762799b76b74781a). The static model has no bones; it is scaled to 1.78 m, skinned to the game rig by <code>tools/bake_miku.py</code> and uses the game's animation clips, with textures re-encoded as JPEG for the web. <a href="/assets/chars/HATSUNE_MIKU_LICENSE.txt" target="_blank" rel="noopener">Licence</a></span></div>
+                <div class="credit-row"><span class="credit-role">Animation clips</span><strong>vinish.dev</strong><span class="credit-what">“Mannequin Man”, CC BY 4.0. The 36 animation clips (run, jump, death, emotes and more) are retargeted to the Quaternius soldiers, Chun-Li, Military Man and the Forest soldier; the zombies use the existing zombie clips retargeted to the piRat / GrimZu Zombie. <a href="/assets/PLAYER_MODEL_LICENSE.txt" target="_blank" rel="noopener">Licence</a> · <a href="https://vinish.dev/free-3d-models/" target="_blank" rel="noopener">vinish.dev</a></span></div>
+                <div class="credit-row"><span class="credit-role">Gun models</span><strong>“Weapons Pack Lowpoly Pro” by 00amza · CC Attribution (CC BY 4.0)</strong><span class="credit-what">This work is based on “Weapons Pack Lowpoly Pro” (https://sketchfab.com/3d-models/weapons-pack-lowpoly-pro-094a428a5dc54bb1a7a06eabae6b7f87) by 00amza (https://sketchfab.com/00amza) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). All player guns, Gun Game guns and knives use this pack for the first-person model, third-person model, bots, gun pickups and HUD icons. <a href="/assets/weapons-pack/license.txt" target="_blank" rel="noopener">Licence</a> · <a href="https://sketchfab.com/00amza" target="_blank" rel="noopener">sketchfab.com/00amza</a></span></div>
+                <div class="credit-row"><span class="credit-role">Map</span><strong>“LOWPOLY | FPS | TDM | GAME | MAP by ResoForge” by Space_One · CC Attribution (CC BY 4.0)</strong><span class="credit-what">This work is based on “LOWPOLY | FPS | TDM | GAME | MAP by ResoForge” (https://sketchfab.com/3d-models/lowpoly-fps-tdm-game-map-by-resoforge-d41a19f699ea421a9aa32b407cb7537b) by Space_One (https://sketchfab.com/aslbekburonbey) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). The author name in license.txt is Space_One; the model title and profile use ResoForge. Playable as Resoforge Arena. <a href="/assets/maps/resoforge/license.txt" target="_blank" rel="noopener">Licence</a> · <a href="https://sketchfab.com/aslbekburonbey" target="_blank" rel="noopener">sketchfab.com/aslbekburonbey</a></span></div>
+                <div class="credit-row"><span class="credit-role">Map</span><strong>“Low Poly Industrial Zone” by novikto · CC Attribution (CC BY 4.0)</strong><span class="credit-what">This work is based on “Low Poly Industrial Zone” (https://sketchfab.com/3d-models/low-poly-industrial-zone-17816ea520cc40db9b094ec7779d2757) by novikto (https://sketchfab.com/novikto) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Playable as Industrial Zone. <a href="/assets/maps/industrial-zone/license.txt" target="_blank" rel="noopener">Licence</a> · <a href="https://sketchfab.com/novikto" target="_blank" rel="noopener">sketchfab.com/novikto</a></span></div>
+                <div class="credit-row"><span class="credit-role">Map</span><strong>“Fps Tdm Map” by Riyan · CC Attribution (CC BY 4.0)</strong><span class="credit-what">This work is based on “Fps Tdm Map” (https://sketchfab.com/3d-models/fps-tdm-map-b4f318d2de4749a59b63c66c6a274585) by Riyan (https://sketchfab.com/ImperialEel5363Riyan) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Playable as FPS TDM Arena. <a href="/assets/maps/fps-tdm-map/license.txt" target="_blank" rel="noopener">Licence</a> · <a href="https://sketchfab.com/ImperialEel5363Riyan" target="_blank" rel="noopener">sketchfab.com/ImperialEel5363Riyan</a></span></div>
+                <div class="credit-row"><span class="credit-role">Base gun pack</span><strong>Quaternius · CC0 1.0</strong><span class="credit-what">“50+ LowPoly Guns” (Ultimate Gun Pack): 40 guns and the scope attachments, CC0 1.0. Kept as the fallback gun meshes and the base for the 40-step Gun Game ladder stats. <a href="/assets/guns/QUATERNIUS_GUNS_LICENSE.txt" target="_blank" rel="noopener">Licence</a> · <a href="https://quaternius.com" target="_blank" rel="noopener">quaternius.com</a> · <a href="https://www.morpheoai.com/library/props/guns" target="_blank" rel="noopener">Model list</a></span></div>
+                <div class="credit-row"><span class="credit-role">Tools</span><strong>Three.js · Vite</strong><span class="credit-what">Both MIT licensed. Weapon sounds are made in the browser with Web Audio.</span></div>
+                <div class="credit-row"><span class="credit-role">Scenery</span><strong>Built for this demo</strong><span class="credit-what">Maps: Sector 7 compound with shooting range, Dune Outpost desert fort, Frost Ridge snow base, Harbor Docks night port, Neon District city block, Jungle Ruins temple, Sandbox Yard, Battlefield and the secret Miku Landia castle world (with stages, speakers, twin-tails, music notes, stars and hearts). Those maps, signs and decorations are made in code with Three.js; Miku Landia uses no outside assets. Resoforge Arena, Industrial Zone and FPS TDM Arena are imported Sketchfab maps with collision grids, spawn points, lighting and borders added for this game; in v27 they were enlarged to a 112 m grid (2× world scale) with rebuilt collision grids, spawns, lamps, shadows and patrol routes. In v28 Military Man joins the playable characters. In v29 the piRat / GrimZu Zombie replaces the Quaternius zombies in Zombie Endless, Zombie Waves and Nightmare. In v30 jump and collision physics, touch controls, phone landscape-only play, menus and colour grading were improved. In v31 the secret Miku model is replaced with “Hatsune Miku” by Tigerar1, skinned to the game rig; her gun skins, synth sounds and Miku Landia map stay. In v32 capture flags exist only on the Battlefield map; the Battlefield mode can be selected only with the Battlefield map, other maps build no flags and do not offer Battlefield, and an old saved or direct Battlefield request on another map falls back to Classic on that map. In v33 the Battlefield flag markers A, B and C sit at the flag poles, just above the pole with the flag, and hide when the flag is off-screen, behind the camera or off the map; no letter floats in the void. In v34 the white accent box on Miku's guns is removed from every gun, and every pistol and revolver sits in the hands with the grip in the palm, in first person and third person. In v35 an INSPECT button on the weapon panel and the I key lift and turn the current gun in first person, the sniper holds forward in the hands without clipping the arm, and sniper shots go to the red dot or crosshair with no upward kick on the shot.</span></div>
+                <p class="credit-foot">Thank you for playing.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HUD move-mode bar -->
+      <div id="uiEditBar" class="ui-edit-bar hidden" aria-hidden="true">
+        <span class="ui-edit-text">DRAG THE HUD ITEMS TO MOVE THEM</span>
+        <button id="btnUiEditReset" class="set-btn" type="button">Reset</button>
+        <button id="btnUiEditDone" class="set-btn primary" type="button">Done</button>
+      </div>
+
+      <!-- Damage vignette -->
+      <div id="damageVignette" aria-hidden="true"></div>
+
+      <!-- Win / Game Over / You Lose screen -->
+      <div id="ggWin" class="gg-win hidden" aria-hidden="true">
+        <div class="gg-win-card" role="dialog" aria-modal="true" aria-label="Match result">
+          <div id="winKicker" class="gg-win-kicker">GUN GAME COMPLETE · ALL 40 GUNS</div>
+          <div id="winTitle" class="gg-win-title">YOU WIN!</div>
+          <p id="winSub" class="gg-win-sub">You worked through every gun, from the first pistol to the last sniper rifle.</p>
+          <div class="gg-win-stats">
+            <span><span id="winStatL1">FINAL SCORE</span> <b id="ggWinScore">0</b></span>
+            <span><span id="winStatL2">KILLS</span> <b id="ggWinKills">40</b></span>
+          </div>
+          <div id="winRecords" class="gg-win-records"></div>
+          <div class="gg-win-btns">
+            <button id="ggWinAgain" class="gg-win-btn primary" type="button">PLAY AGAIN</button>
+            <button id="ggWinMenu" class="gg-win-btn" type="button">CHANGE MODE / MAP</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Multiplayer: waiting room and invite-code exchange -->
+      <div id="mpWait" class="mp-wait hidden" aria-hidden="true">
+        <div class="mp-wait-card" role="dialog" aria-modal="true" aria-label="Multiplayer room">
+          <div class="gg-win-kicker">OPERATION NIGHTFALL · MULTIPLAYER 1 VS 1</div>
+          <div id="mpWaitTitle" class="mp-wait-title">WAITING FOR PLAYER 2</div>
+          <p id="mpWaitText" class="mp-wait-text">Share this room code with your friend.</p>
+          <div id="mpWaitRoomRow" class="mp-wait-code-row hidden">
+            <span class="mp-room-label">ROOM CODE</span>
+            <b id="mpWaitRoomCode" class="mp-room-code">-----</b>
+            <button id="mpWaitCopy" class="mp-btn small" type="button">COPY CODE</button>
+          </div>
+          <div id="mpWaitCodeBox" class="mp-wait-box hidden">
+            <div id="mpWaitCodeLabel" class="mp-code-label">YOUR INVITE CODE</div>
+            <textarea id="mpWaitCode" class="mp-code" readonly spellcheck="false" autocomplete="off"></textarea>
+            <button id="mpWaitCopyBox" class="mp-btn small" type="button">COPY INVITE CODE</button>
+          </div>
+          <div id="mpWaitInputRow" class="mp-wait-box hidden">
+            <div id="mpWaitInputLabel" class="mp-code-label">PASTE THE CODE FROM THE OTHER PLAYER</div>
+            <textarea id="mpWaitInput" class="mp-code" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Paste the code here"></textarea>
+            <button id="mpWaitConnect" class="mp-btn small primary" type="button">CONNECT</button>
+          </div>
+          <div id="mpWaitMsg" class="mp-wait-msg" aria-live="polite"></div>
+          <div class="mp-wait-btns">
+            <button id="mpWaitCancel" class="mp-btn" type="button">CANCEL</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Multiplayer: connection lost -->
+      <div id="mpLost" class="mp-wait mp-lost hidden" aria-hidden="true">
+        <div class="mp-wait-card" role="alertdialog" aria-modal="true" aria-label="Connection lost">
+          <div class="gg-win-kicker">OPERATION NIGHTFALL · MULTIPLAYER 1 VS 1</div>
+          <div class="mp-wait-title mp-lost-title">CONNECTION LOST</div>
+          <p id="mpLostText" class="mp-wait-text">The link to the other player dropped.</p>
+          <div class="gg-win-btns">
+            <button id="mpRetry" class="gg-win-btn primary" type="button">RECONNECT</button>
+            <button id="mpLeave" class="gg-win-btn" type="button">LEAVE MATCH</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Landscape-only gate for phones -->
+      <div id="rotateGate" class="rotate-gate" aria-hidden="true">
+        <div class="rotate-card">
+          <div class="rotate-icon" aria-hidden="true"><span class="rotate-phone"></span></div>
+          <div class="rotate-title">ROTATE YOUR PHONE</div>
+          <p>Operation Nightfall plays in landscape. Turn your phone sideways to continue.</p>
+          <p class="rotate-small">Settings stay saved when you rotate.</p>
+        </div>
+      </div>
+
+      <div id="fatal" class="hidden"></div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

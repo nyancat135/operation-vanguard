@@ -1,0 +1,13 @@
+assets/chars/CHUNLI_LICENSE.txt
+assets/chars/FOREST_SOLDIER_LICENSE.txt
+assets/chars/HATSUNE_MIKU_LICENSE.txt
+assets/chars/MILITARY_MAN_LICENSE.txt
+assets/chars/QUATERNIUS_CHARS_LICENSE.txt
+assets/chars/ZOMBIE_PIRAT_LICENSE.txt
+assets/chars/chunli.glb
+assets/chars/enemy_soldier.glb
+assets/chars/miku.glb
+assets/chars/military_man.glb
+assets/chars/soldier_f.glb
+assets/chars/soldier_m.glb
+assets/chars/zombie_pirat.glb

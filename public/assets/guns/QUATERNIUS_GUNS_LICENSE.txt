@@ -1,0 +1,11 @@
+Quaternius 50+ LowPoly Guns (Ultimate Gun Pack)
+================================================
+Author:  Quaternius (https://quaternius.com)
+Licence: CC0 1.0 Universal (public domain) - https://creativecommons.org/publicdomain/zero/1.0/
+Source:  https://quaternius.itch.io/50-lowpoly-guns
+         https://www.morpheoai.com/library/props/guns
+         GLB copies from https://github.com/Touhid-HZ/shooter-asset-library (pack "Quaternius 50-lowpoly-guns")
+
+The .glb files in this folder are the original downloaded models (55 models: 40 guns and 15 attachments).
+Operation Nightfall uses the 40 guns, plus the scope-1, scope-2 and scope-3 attachments.
+The game ships converted copies in public/assets/guns/*.nfm (made by tools/bake_guns.py).

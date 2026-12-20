@@ -1,0 +1,9 @@
+{
+  "name": "operation-nightfall-desktop",
+  "productName": "Operation Nightfall",
+  "version": "1.0.0",
+  "description": "Operation Nightfall - offline Windows PC build (Electron wrapper).",
+  "main": "main.cjs",
+  "private": true,
+  "author": "Nyan_Cat"
+}

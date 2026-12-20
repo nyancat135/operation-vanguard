@@ -1,0 +1,11 @@
+Model Information:
+* title:	Military Man - Army Man Soldier
+* source:	https://sketchfab.com/3d-models/military-man-army-man-soldier-eb61c5c8ac4e42d08776fe0e405eaeba
+* author:	TimeSquadStudios (https://sketchfab.com/TimeSquadStudios)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Military Man - Army Man Soldier" (https://sketchfab.com/3d-models/military-man-army-man-soldier-eb61c5c8ac4e42d08776fe0e405eaeba) by TimeSquadStudios (https://sketchfab.com/TimeSquadStudios) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
