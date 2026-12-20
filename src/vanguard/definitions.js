@@ -19,12 +19,29 @@ export const VANGUARD_MODES = {
   hardpoint: { id: 'hardpoint', label: 'HARDPOINT', short: 'HP', goal: 200, desc: 'One moving hill · hold it to score · first team to 200' },
 };
 
+export const CROSSPLAY_MODE_LABELS = {
+  classic: 'CLASSIC', endless: 'ZOMBIE ENDLESS', waves: 'ZOMBIE WAVES', nightmare: 'NIGHTMARE',
+  gungame: 'GUN GAME', battlefield: 'BATTLEFIELD', multiplayer: '1V1',
+};
+
+/* Every gun in the shared gunsmith: 5 Nightfall primaries, 2 melee, 6 pistols and 3 Vanguard guns. */
 export const WEAPON_META = {
   m4: { label: 'M4A1-S "Vanguard"', short: 'M4A1-S', cls: 'AR' },
   ak: { label: 'AK-74M "Kastov"', short: 'KASTOV', cls: 'AR' },
   mp5: { label: 'MP5-K "Specter"', short: 'SPECTER', cls: 'SMG' },
   spas: { label: 'R870 "Breacher"', short: 'BREACHER', cls: 'SG' },
   sniper: { label: 'MCPR-300 "Longbow"', short: 'LONGBOW', cls: 'SR' },
+  knife: { label: 'Combat Knife', short: 'KNIFE', cls: 'MELEE' },
+  karambit: { label: 'Karambit', short: 'KARAMBIT', cls: 'MELEE' },
+  scarh: { label: 'SCAR-H "Heavy"', short: 'SCAR-H', cls: 'BR' },
+  vector45: { label: 'Vector-45 "Viper"', short: 'VECTOR', cls: 'SMG' },
+  mcpr300: { label: 'MCPR-300 "Longbow II"', short: 'MCPR-300', cls: 'SR' },
+  'gg-pistol-1': { label: 'Pistol 1', short: 'PISTOL 1', cls: 'PISTOL' },
+  'gg-pistol-2': { label: 'Pistol 2', short: 'PISTOL 2', cls: 'PISTOL' },
+  'gg-pistol-3': { label: 'Pistol 3', short: 'PISTOL 3', cls: 'PISTOL' },
+  'gg-pistol-4': { label: 'Pistol 4', short: 'PISTOL 4', cls: 'PISTOL' },
+  'gg-pistol-5': { label: 'Pistol 5', short: 'PISTOL 5', cls: 'PISTOL' },
+  'gg-pistol-6': { label: 'Pistol 6', short: 'PISTOL 6', cls: 'PISTOL' },
 };
 
 export const SLOTS = ['optic', 'muzzle', 'barrel', 'underbarrel', 'magazine'];

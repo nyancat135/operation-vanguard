@@ -81,6 +81,40 @@ export const WEAPON_DEFS = [
     rightHand: [0, 0, 0.045], leftHand: null,
     sound: 'knife',
   },
+  // Project Vanguard guns, usable in every Crossplay mode (slots 8, 9 and 0).
+  {
+    id: 'scarh', name: 'SCAR-H "HEAVY"', short: 'SCAR-H', type: 'gun', mode: 'AUTO', key: '8',
+    magSize: 20, reserve: 80, rpm: 540, damage: 46, pellets: 1,
+    spread: 1.65, adsSpread: 0.24, reloadTime: 2.45, range: 160, falloffStart: 34,
+    recoilPitch: 0.0165, recoilYaw: 0.0068, adsFov: 36, cycleTime: 0.12, shake: 0.34,
+    viewPos: [0.17, -0.18, -0.48], adsPos: [0.0, -0.10, -0.42], viewScale: 0.92,
+    rightHand: [0.0, -0.12, 0.05], leftHand: [0.0, -0.065, -0.28],
+    sound: 'ak', tracer: 0xffc46a, muzzleScale: 1.15, scope: 'acog', scopeName: '3.5× PRISM',
+    model: 'assaultrifle-4', wpModel: 'ThirdPersonSCARL', icon: '/assets/guns/icons/assaultrifle-4.webp',
+    vanguardBase: { adsMs: 270, muzzleVelocity: 920, penetrationBonus: 0.08 },
+  },
+  {
+    id: 'vector45', name: 'VECTOR-45 "VIPER"', short: 'VECTOR', type: 'gun', mode: 'AUTO', key: '9',
+    magSize: 25, reserve: 125, rpm: 1080, damage: 24, pellets: 1,
+    spread: 1.05, adsSpread: 0.30, reloadTime: 2.05, range: 105, falloffStart: 15,
+    recoilPitch: 0.0058, recoilYaw: 0.0032, adsFov: 46, cycleTime: 0.085, shake: 0.14,
+    viewPos: [0.155, -0.165, -0.44], adsPos: [0.0, -0.08, -0.37], viewScale: 0.95,
+    rightHand: [0.0, -0.12, 0.045], leftHand: [0.0, -0.06, -0.21],
+    sound: 'mp5', tracer: 0xffe09a, muzzleScale: 0.8,
+    model: 'submachinegun-3', wpModel: 'ThirdPersonMiniUzi', icon: '/assets/guns/icons/submachinegun-3.webp',
+    vanguardBase: { adsMs: 135, muzzleVelocity: 780, penetrationBonus: 0 },
+  },
+  {
+    id: 'mcpr300', name: 'MCPR-300 "LONGBOW II"', short: 'MCPR-300', type: 'gun', mode: 'BOLT', key: '0',
+    magSize: 5, reserve: 25, rpm: 46, damage: 130, pellets: 1,
+    spread: 5.2, adsSpread: 0.02, reloadTime: 3.0, range: 280, falloffStart: 90,
+    recoilPitch: 0.048, recoilYaw: 0.008, adsFov: 17, cycleTime: 0.8, shake: 0.72,
+    viewPos: [0.18, -0.185, -0.52], adsPos: [0.0, -0.06, -0.44], viewScale: 0.88,
+    rightHand: [0.0, -0.115, 0.06], leftHand: [0.0, -0.055, -0.30],
+    sound: 'sniper', tracer: 0xfff0c0, muzzleScale: 1.7, scope: 'sniper', scopeName: '8× SCOPE',
+    model: 'sniperrifle-4', wpModel: 'ThirdPersonM82B', icon: '/assets/guns/icons/sniperrifle-4.webp',
+    vanguardBase: { adsMs: 360, muzzleVelocity: 950, penetrationBonus: 0.15 },
+  },
 ];
 
 // Everything selectable by index: the 7 regular slots, then the 40 Gun Game guns (index 7..46).

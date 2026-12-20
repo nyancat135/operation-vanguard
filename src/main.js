@@ -2950,6 +2950,11 @@ const MAP_INFO = {
     lede: 'Build your own match in the Sandbox Yard. Choose bots, difficulty, behaviour, weapons, speed, health, time of day, weather and training dummies right here, then deploy.',
     toast: 'Sandbox active. Press P for the map menu to change the setup.',
   },
+  killhouse: {
+    name: 'Killhouse Sector 7', sub: 'KILLHOUSE SECTOR 7', hostile: true,
+    lede: 'Project Vanguard\'s Killhouse Sector 7, rebuilt as a 42 × 32 m three-lane arena. Fight through the central killhouse, crates and floodlights in any Crossplay mode.',
+    toast: 'KILLHOUSE SECTOR 7 · Vanguard arena. Classic, Zombies, Gun Game, FFA, Domination, Hardpoint and more.',
+  },
   battlefield: {
     name: 'Battlefield', sub: 'BATTLEFIELD', hostile: true,
     lede: 'Big open war map: hills, buildings, cover, three capture flags and guns to find. You start with a pistol. Pick up guns, hold flags and lead Blue team to 30 points.',
@@ -3056,7 +3061,7 @@ loadSandboxConfig();
 const GAME_MODES = { classic: true, endless: true, waves: true, nightmare: true, gungame: true, battlefield: true, multiplayer: true, ffa: true, domination: true, hardpoint: true };
 const VANGUARD_MODES_SET = new Set(VANGUARD_MODE_IDS);
 function isVanguardMode(mode = gameMode) { return VANGUARD_MODES_SET.has(mode); }
-function isVanguardMapAllowed(id) { return id !== 'battlefield' && id !== 'gungame' && id !== 'sandbox'; }
+function isVanguardMapAllowed(id) { return id !== 'gungame' && id !== 'sandbox'; }
 const MODE_KEY = 'nightfall_mode_v1';
 let gameMode = 'classic';
 let lastSpMode = 'classic';
@@ -3098,6 +3103,7 @@ function updateModeUi() {
   const mpNow = isMultiplayer();
   const onGgMap = selectedMapId === 'gungame' && !mpNow;
   const onBfMap = selectedMapId === 'battlefield' && !mpNow;
+  const onSandboxMap = selectedMapId === 'sandbox' && !mpNow;
   // Battlefield mode exists only on the Battlefield map. If an old saved state or a
   // direct call asks for Battlefield on another map, fall back to Classic on that map.
   if (gameMode === 'battlefield' && !onBfMap && !mpNow) {
@@ -3105,17 +3111,18 @@ function updateModeUi() {
     lastSpMode = 'classic';
     try { localStorage.setItem(MODE_KEY, 'classic'); } catch (e) { /* ignore */ }
   }
-  // Vanguard modes use the respawn arena maps, not Battlefield, Gun Game Arena or Sandbox Yard.
+  // Vanguard modes use the respawn arena maps, not Gun Game Arena or Sandbox Yard.
   if (isVanguardMode() && !isVanguardMapAllowed(selectedMapId) && !mpNow) {
     gameMode = 'classic';
     lastSpMode = 'classic';
     try { localStorage.setItem(MODE_KEY, 'classic'); } catch (e) { /* ignore */ }
   }
-  const vanguardOk = !mpNow && !onGgMap && !onBfMap && isVanguardMapAllowed(selectedMapId);
+  const vanguardOk = !mpNow && !onGgMap && isVanguardMapAllowed(selectedMapId);
   for (const c of modeCards) {
     const m = c.dataset.mode;
     const isVgCard = VANGUARD_MODES_SET.has(m);
-    const show = onGgMap ? m === 'gungame' : onBfMap ? m === 'battlefield' : (m !== 'gungame' && m !== 'battlefield' && (!isVgCard || vanguardOk));
+    // Crossplay: every mode fits every map. Gun Game Arena keeps Gun Game; Battlefield keeps its flag mode plus all mixed modes.
+    const show = onGgMap ? m === 'gungame' : (m !== 'gungame' && !(m === 'battlefield' && !onBfMap) && (!isVgCard || vanguardOk));
     c.classList.toggle('hidden', !show);
     c.classList.toggle('active', show && m === gameMode);
   }
@@ -3313,9 +3320,8 @@ function updateMapUi() {
   if (bfCard) bfCard.hidden = mpNow;
   if (mpNow && (selectedMapId === 'gungame' || selectedMapId === 'battlefield')) selectedMapId = 'compound';
   if (!mpNow) {
-    if (selectedMapId === 'battlefield') gameMode = 'battlefield';
-    else if (selectedMapId === 'gungame') gameMode = 'gungame';
-    else if (gameMode === 'battlefield') {
+    if (selectedMapId === 'gungame') gameMode = 'gungame';
+    else if (gameMode === 'battlefield' && selectedMapId !== 'battlefield') {
       gameMode = 'classic';
       lastSpMode = 'classic';
       try { localStorage.setItem(MODE_KEY, 'classic'); } catch (e) { /* ignore */ }
@@ -3500,8 +3506,7 @@ function loadMap(id) {
     id = selectedMapId;
     try { localStorage.setItem(MODE_KEY, 'classic'); } catch (e) { /* ignore */ }
   }
-  // The Battlefield map is Battlefield-only, and Battlefield mode runs only on that map.
-  if (id === 'battlefield' && gameMode !== 'multiplayer') { gameMode = 'battlefield'; selectedMapId = 'battlefield'; }
+  // Battlefield mode runs only on the Battlefield map; the map itself also hosts every Crossplay mode.
   if (gameMode === 'battlefield' && id !== 'battlefield') {
     gameMode = 'classic';
     lastSpMode = 'classic';
@@ -3580,6 +3585,7 @@ function loadMap(id) {
     }
   }
   if (isVanguardMode()) setupVanguardMatch();
+  else if (vanguard && !isMultiplayer()) setupCrossplayLayer();
   player.maxHp = currentMapId === 'sandbox' && !isMultiplayer() ? sandbox.health : 100;
   player.hp = player.maxHp;
   player.lastDamage = -10;
@@ -4738,6 +4744,7 @@ function showGameOver() {
   const recRound = mode === 'battlefield' ? Math.max(1, bf.blue | 0) : round;
   const recScore = mode === 'battlefield' ? Math.max(0, bf.kills | 0) : score;
   const rec = recordHighscore(mapId, mode, recRound, recScore);
+  if (vanguard && vanguard.isActive() && vanguard.getMatch()?.mode === 'crossplay') vanguard.finishCrossplayMatch({ won: false, mode, seconds: elapsed, score: recScore });
   const newRecord = (recRound > 0 && recRound >= rec.round) || (recScore > 0 && recScore >= rec.score);
   if (winKickerEl) winKickerEl.textContent = `GAME OVER · ${mi.name.toUpperCase()} · ${modeLabel(mode)}`;
   if (winTitleEl) winTitleEl.textContent = 'YOU LOSE';
@@ -4975,6 +4982,7 @@ function bfWin(team) {
   for (const k of Object.keys(keys)) keys[k] = false;
   if (document.pointerLockElement === canvas) document.exitPointerLock?.();
   const win = team === 'blue';
+  if (vanguard && vanguard.isActive() && vanguard.getMatch()?.mode === 'crossplay') vanguard.finishCrossplayMatch({ won: win, mode: 'battlefield', seconds: elapsed, score: bf.kills });
   const bfMapId = isMapId(currentMapId) ? currentMapId : 'battlefield';
   const rec = recordHighscore(bfMapId, 'battlefield', Math.max(1, bf.blue), bf.kills);
   if (winKickerEl) winKickerEl.textContent = `BATTLEFIELD · BLUE ${bf.blue} — ${bf.red} RED`;
@@ -6581,8 +6589,7 @@ function prepareSingleplayerMenu() {
     lastSpMode = 'classic';
     try { localStorage.setItem(MODE_KEY, 'classic'); } catch (e) { /* ignore */ }
   }
-  if (selectedMapId === 'battlefield') gameMode = 'battlefield';
-  else if (selectedMapId === 'gungame') gameMode = 'gungame';
+  if (selectedMapId === 'gungame') gameMode = 'gungame';
   spStep = 'maps';
   if (assetsReady) loadMap(selectedMapId);
   updateMapUi();
@@ -7132,6 +7139,7 @@ function gunGameWin() {
   gg.won = true;
   lastResultWasLoss = false;
   addScore(1000, 'GUN GAME WIN');
+  if (vanguard && vanguard.isActive() && vanguard.getMatch()?.mode === 'crossplay') vanguard.finishCrossplayMatch({ won: true, mode: 'gungame', seconds: elapsed, score: gg.kills });
   ggWinOpen = true;
   const rec = refreshLiveHighscore();
   if (winKickerEl) winKickerEl.textContent = 'GUN GAME COMPLETE · ALL 40 GUNS';
@@ -8112,7 +8120,7 @@ window.addEventListener('keydown', (e) => {
   }
   if (isPortraitPhone()) return;
   if (player.downT > 0) return;
-  if (isVanguardMode() && vanguard && vanguard.isActive() && !e.ctrlKey && !e.metaKey && !e.altKey) {
+  if (vanguard && vanguard.isActive() && !e.ctrlKey && !e.metaKey && !e.altKey) {
     if (e.code === 'KeyQ' && !e.repeat) { e.preventDefault(); vanguard.useFieldUpgrade(); return; }
     const vgF = ['F1', 'F2', 'F3', 'F4'].indexOf(e.code);
     if (vgF >= 0) { e.preventDefault(); if (!e.repeat) vanguard.useStreak(vgF); return; }
@@ -8184,6 +8192,7 @@ window.addEventListener('keydown', (e) => {
   if (!gunPicked && !e.ctrlKey && !e.metaKey && !e.altKey) {
     const num = digitFromEvent(e);
     if (num >= 1 && num <= WEAPON_DEFS.length) selectWeapon(num - 1);
+    else if ((e.code === 'Digit0' || e.code === 'Numpad0') && WEAPON_DEFS.length > 9) selectWeapon(9);
   }
   for (let i = 0; i < QUICK_EMOTES.length; i++) {
     if (e.code === b['emote' + (i + 1)]) {
@@ -8680,7 +8689,6 @@ for (const c of modeCards) {
     if (!GAME_MODES[mode] || mode === 'multiplayer') return;
     if (selectedMapId === 'gungame' && mode !== 'gungame') return;
     const bfOk = selectedMapId === 'battlefield';
-    if (selectedMapId === 'battlefield' && mode !== 'battlefield') return;
     if (mode === 'gungame' && selectedMapId !== 'gungame') return;
     if (mode === 'battlefield' && !bfOk) return;
     if (gameMode === 'multiplayer') mpCloseAll();
@@ -9476,6 +9484,12 @@ function setupVanguardMatch() {
   buildVanguardZones(layout);
 }
 
+function setupCrossplayLayer() {
+  if (!vanguard) return;
+  clearVanguardZones();
+  vanguard.beginMatch({ mode: 'crossplay', metaMode: gameMode, mapId: currentMapId, zones: [] });
+}
+
 function tickVanguardRespawn(dt) {
   if (!started || player.downT <= 0) return;
   player.downT = Math.max(0, player.downT - dt);
@@ -9535,6 +9549,7 @@ const vanguard = createVanguardLayer({
   showMenu: (name) => showMenuScreen(name),
   toast: (msg, ms = 1600) => showToast(msg, ms),
   getWeapons: () => WEAPON_DEFS,
+  getPistols: () => WEAPON_DEFS.slice(7).concat(ALL_WEAPON_DEFS.filter((d) => d.cat === 'pistol')),
   applyLoadout: () => { vanguard.applyWeapons(WEAPON_DEFS); },
   getOnSummary: () => ({ highscores: loadHighscores(), mikuUnlocked: !!mikuUnlocked }),
   endMatch: (result) => finishVanguardMatch(result),

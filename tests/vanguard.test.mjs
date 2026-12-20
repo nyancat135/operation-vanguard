@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  PLAYER_NAME, PROFILE_KEY, LINKS, VANGUARD_MODE_IDS, VANGUARD_MODES, WEAPON_META, SLOTS, SLOT_LABELS,
+  PLAYER_NAME, PROFILE_KEY, LINKS, VANGUARD_MODE_IDS, VANGUARD_MODES, CROSSPLAY_MODE_LABELS, WEAPON_META, SLOTS, SLOT_LABELS,
   ATTACHMENTS, ATTACHMENT_BY_ID, PERKS, FIELD_UPGRADES, STREAKS, CAMOS,
   attachmentOptions, sanitizeAttachments, resolveWeaponStats, statBars, wallbangRange, wallbangRetention,
   resolvePerkEffects, normalizePerks, nextStreak, streakProgress,
@@ -27,6 +27,24 @@ test('three Vanguard modes are registered with 200 or 30 point goals', () => {
   assert.equal(VANGUARD_MODES.ffa.goal, 30);
   assert.equal(VANGUARD_MODES.domination.goal, 200);
   assert.equal(VANGUARD_MODES.hardpoint.goal, 200);
+});
+
+test('crossplay mixes Nightfall guns, Vanguard guns and both mode sets in one gunsmith', () => {
+  for (const id of ['m4', 'ak', 'mp5', 'spas', 'sniper', 'knife', 'karambit', 'scarh', 'vector45', 'mcpr300', 'gg-pistol-1', 'gg-pistol-6']) {
+    assert.ok(WEAPON_META[id], id);
+  }
+  for (const mode of ['classic', 'endless', 'waves', 'nightmare', 'gungame', 'battlefield', 'multiplayer']) {
+    assert.ok(CROSSPLAY_MODE_LABELS[mode], mode);
+  }
+  assert.equal(VANGUARD_MODE_IDS.length, 3);
+});
+
+test('melee weapons can also resolve Vanguard attachment stats', () => {
+  const knife = { id: 'knife', rpm: 0, adsMs: 0, adsFov: 55, minFov: 12, reloadMs: 460, magSize: 0, reserve: 0, damage: 55, range: 1.9, falloffStart: 1.9, spread: 0, adsSpread: 0, recoilPitch: 0, recoilYaw: 0 };
+  const stock = resolveWeaponStats(knife, 'knife', []);
+  const ap = resolveWeaponStats(knife, 'knife', ['mag_ap', 'barrel_marksman']);
+  assert.ok(ap.damage > stock.damage);
+  assert.ok(ap.range > stock.range);
 });
 
 test('24 attachments fit the five gunsmith slots and Breacher Choke is shotgun-only', () => {

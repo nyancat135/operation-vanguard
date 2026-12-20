@@ -44,9 +44,9 @@
           <!-- Crossover hub: links the three games and shows carried-over progress -->
           <div id="menuHub" class="menu-screen active vg-hub" aria-label="Operation Vanguard hub">
             <div class="vg-hub-hero">
-              <div class="vg-hub-eyebrow"><span class="dot"></span> NYAN_CAT UNIVERSE · CROSSOVER HUB</div>
+              <div class="vg-hub-eyebrow"><span class="dot"></span> NYAN_CAT UNIVERSE · CROSSPLAY HUB</div>
               <h1 class="vg-hub-title">OPERATION<br /><span>VANGUARD</span></h1>
-              <p class="vg-hub-lede">Nightfall maps and soldiers. Vanguard gunsmith, recoil, ballistics, perks, killstreaks and procedural sound. Three games, one place.</p>
+              <p class="vg-hub-lede">Play Nightfall on its own, play Project Vanguard on its own, or play <b>Crossplay</b> — one mixed game with maps, guns, modes and characters from both sides in the same match.</p>
             </div>
             <div class="vg-hub-profile" aria-label="Saved player progress">
               <div class="vg-prof-id"><span class="vg-prof-label">CALLSIGN</span><strong id="hubCallsign">Nyan_Cat</strong><em id="hubRank">LEVEL 1 · RECRUIT</em></div>
@@ -57,22 +57,22 @@
             </div>
             <div class="vg-hub-games" role="group" aria-label="Choose a game">
               <button id="hubPlay" class="vg-game-card vg-game-main" type="button">
-                <span class="vg-game-kicker">CROSSOVER · PLAY NOW</span>
-                <b>Operation Vanguard</b>
-                <span>Nightfall maps and characters with Vanguard systems. Classic, Zombies, Gun Game, Battlefield, 1v1, plus FFA, Domination and Hardpoint.</span>
-                <em>PLAY CROSSOVER →</em>
+                <span class="vg-game-kicker">CROSSPLAY · ONE MIXED GAME · PLAY NOW</span>
+                <b>Operation Vanguard: Crossplay</b>
+                <span>One match mixes both games: Nightfall maps and characters plus Vanguard Killhouse, Vanguard guns, gunsmith attachments on every gun, FFA, Domination, Hardpoint, Classic, Zombies, Gun Game, Battlefield, 1v1, killstreaks, perks and field upgrades.</span>
+                <em>PLAY CROSSPLAY →</em>
               </button>
               <a id="hubLinkNightfall" class="vg-game-card" href="https://operation-nightfall-bbtt3i.freebuff.site" target="_blank" rel="noopener">
-                <span class="vg-game-kicker">ORIGINAL GAME · OPENS LIVE SITE</span>
+                <span class="vg-game-kicker">PLAY SEPARATE · ORIGINAL NIGHTFALL SITE</span>
                 <b>Operation Nightfall</b>
-                <span>13 maps, Gun Game, Battlefield, Zombies, Miku Landia, 1v1 and touch controls.</span>
-                <em>OPEN OPERATION NIGHTFALL ↗</em>
+                <span>Play Nightfall alone on its own live site: 13 maps, Gun Game, Battlefield, Zombies, Miku Landia, 1v1 and touch controls.</span>
+                <em>PLAY NIGHTFALL SEPARATE ↗</em>
               </a>
               <a id="hubLinkVanguard" class="vg-game-card" href="https://browser-game-7dyiug-preview.freebuff.site" target="_blank" rel="noopener">
-                <span class="vg-game-kicker">ORIGINAL GAME · OPENS LIVE SITE</span>
+                <span class="vg-game-kicker">PLAY SEPARATE · ORIGINAL VANGUARD SITE</span>
                 <b>Project Vanguard</b>
-                <span>The procedural Three.js FPS: Killhouse Sector 7, Gunsmith, streaks, bots and Vanguard modes.</span>
-                <em>OPEN PROJECT VANGUARD ↗</em>
+                <span>Play Project Vanguard alone on its own live site: Killhouse Sector 7, Gunsmith, streaks, bots and Vanguard modes.</span>
+                <em>PLAY PROJECT VANGUARD SEPARATE ↗</em>
               </a>
             </div>
             <div class="vg-hub-actions">
@@ -225,6 +225,14 @@
                   <span class="map-name">Jungle Ruins</span>
                   <span class="map-desc">Overgrown temple, pillars and old shrines.</span>
                   <span class="map-tag">HOSTILES · 6 ENEMIES</span>
+                </span>
+              </button>
+              <button class="map-card" data-map="killhouse" type="button">
+                <span class="map-art killhouse" aria-hidden="true"></span>
+                <span class="map-info">
+                  <span class="map-name">Killhouse Sector 7</span>
+                  <span class="map-desc">Vanguard's three-lane killhouse arena, rebuilt for Crossplay with cover, crates and floodlights.</span>
+                  <span class="map-tag">VANGUARD MAP · CROSSPLAY · ALL MODES</span>
                 </span>
               </button>
               <button class="map-card" data-map="battlefield" type="button">
@@ -619,6 +627,9 @@
               <button class="wslot" data-slot="4" title="Intervention Sniper (5)"><kbd>5</kbd></button>
               <button class="wslot" data-slot="5" title="Combat Knife (6)"><kbd>6</kbd></button>
               <button class="wslot" data-slot="6" title="Karambit (7)"><kbd>7</kbd></button>
+              <button class="wslot" data-slot="7" title="SCAR-H Heavy · Vanguard (8)"><kbd>8</kbd></button>
+              <button class="wslot" data-slot="8" title="Vector-45 Viper · Vanguard (9)"><kbd>9</kbd></button>
+              <button class="wslot" data-slot="9" title="MCPR-300 Longbow II · Vanguard (0)"><kbd>0</kbd></button>
             </div>
             <div id="ggStrip" class="gg-strip hidden" aria-live="polite">
               <div class="gg-top">

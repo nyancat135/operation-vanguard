@@ -5,7 +5,7 @@ import {
   STREAKS, STREAK_BY_ID, CAMOS, LINKS, PLAYER_NAME,
   attachmentOptions, sanitizeAttachments, resolveWeaponStats, statBars, describeMods,
   resolvePerkEffects, normalizePerks, streakProgress, nextStreak, loadProfile, saveProfile,
-  rankInfo, unlockedCamos, addKillXp, finishMatchProfile, aggregateOnStats,
+  rankInfo, unlockedCamos, addKillXp, finishMatchProfile, aggregateOnStats, CROSSPLAY_MODE_LABELS,
   wallbangRange, wallbangRetention,
 } from './definitions.js';
 import { VanguardAudio } from './audio.js';
@@ -138,15 +138,37 @@ export function createVanguardLayer(bridge) {
     const base = { id: def.id, rpm: def.rpm, adsMs: (def.vanguardBase?.adsMs ?? 180), adsFov: def.adsFov, minFov: 12, pellets: def.pellets || 1 };
     for (const f of BASE_FIELDS) base[f] = def[f];
     // Vanguard uses milliseconds for ADS time; Nightfall exposes the zoom FOV rather than a timer.
-    base.adsMs = def.vanguardBase?.adsMs ?? ({ m4: 210, ak: 240, mp5: 145, spas: 190, sniper: 360 }[def.id] || 200);
-    base.muzzleVelocity = def.vanguardBase?.muzzleVelocity ?? ({ m4: 900, ak: 880, mp5: 760, spas: 410, sniper: 950 }[def.id] || 800);
-    base.penetrationBonus = def.vanguardBase?.penetrationBonus ?? ({ ak: 0.05, sniper: 0.15 }[def.id] || 0);
+    base.adsMs = def.vanguardBase?.adsMs ?? ({ m4: 210, ak: 240, mp5: 145, spas: 190, sniper: 360, scarh: 270, vector45: 135, mcpr300: 360 }[def.id] || 200);
+    base.muzzleVelocity = def.vanguardBase?.muzzleVelocity ?? ({ m4: 900, ak: 880, mp5: 760, spas: 410, sniper: 950, scarh: 920, vector45: 780, mcpr300: 950 }[def.id] || 800);
+    base.penetrationBonus = def.vanguardBase?.penetrationBonus ?? ({ ak: 0.05, sniper: 0.15, scarh: 0.08, mcpr300: 0.15 }[def.id] || 0);
+    if (def.type !== 'gun') {
+      // Melee weapons can take attachments too: turns sit on reloadTime, reach on range.
+      base.rpm = 120;
+      base.adsMs = 120;
+      base.adsFov = 55;
+      base.pellets = 1;
+      base.reloadMs = (def.swingTime || 0.45) * 1000;
+      base.reloadTime = def.swingTime || 0.45;
+      base.magSize = 1;
+      base.reserve = 1;
+      base.damage = def.damage || 40;
+      base.range = def.range || 1.8;
+      base.falloffStart = base.range;
+      base.spread = 1.2;
+      base.adsSpread = 0.6;
+      base.recoilPitch = 0.006;
+      base.recoilYaw = 0.003;
+      base.muzzleVelocity = 40;
+      base.penetrationBonus = 0;
+      base.swingTime = def.swingTime || 0.45;
+    }
     layer.baseDefs.set(def.id, base);
   }
 
   function applyWeapons(defs) {
     layer.perks = resolvePerkEffects(Object.values(layer.profile.perks));
-    for (const def of defs) {
+    const all = [...defs, ...(bridge.getPistols ? bridge.getPistols() : [])];
+    for (const def of all) {
       if (!WEAPON_META[def.id]) continue;
       ensureBase(def);
       const base = layer.baseDefs.get(def.id);
@@ -156,17 +178,23 @@ export function createVanguardLayer(bridge) {
       layer.resolved.set(def.id, stats);
       def.name = WEAPON_META[def.id].label.toUpperCase();
       def.short = WEAPON_META[def.id].short;
-      def.magSize = stats.magSize;
-      def.reserve = stats.reserve;
-      def.damage = stats.damage;
-      def.spread = stats.hipSpread;
-      def.adsSpread = stats.adsSpread;
-      def.range = stats.range;
-      def.falloffStart = stats.falloffStart;
-      def.reloadTime = stats.reloadTime * layer.perks.reloadMult;
-      def.recoilPitch = stats.recoilPitch;
-      def.recoilYaw = stats.recoilYaw;
-      def.adsFov = stats.adsFov;
+      if (def.type === 'gun') {
+        def.magSize = stats.magSize;
+        def.reserve = stats.reserve;
+        def.damage = stats.damage;
+        def.spread = stats.hipSpread;
+        def.adsSpread = stats.adsSpread;
+        def.range = stats.range;
+        def.falloffStart = stats.falloffStart;
+        def.reloadTime = stats.reloadTime * layer.perks.reloadMult;
+        def.recoilPitch = stats.recoilPitch;
+        def.recoilYaw = stats.recoilYaw;
+        def.adsFov = stats.adsFov;
+      } else {
+        def.damage = stats.damage;
+        def.range = +Math.min(4, stats.range).toFixed(2);
+        def.swingTime = Math.max(0.16, stats.reloadTime * layer.perks.reloadMult);
+      }
       def.vanguard = stats;
     }
     refreshHub();
@@ -188,8 +216,9 @@ export function createVanguardLayer(bridge) {
       modal.addEventListener('click', onGunsmithClick);
     }
     const p = layer.profile;
-    const defs = bridge.getWeapons();
+    const defs = [...bridge.getWeapons(), ...(bridge.getPistols ? bridge.getPistols() : [])];
     const weaponDef = defs.find((d) => d.id === layer.activeWeapon) || defs[0];
+    if (weaponDef.id !== layer.activeWeapon) layer.activeWeapon = weaponDef.id;
     ensureBase(weaponDef);
     const base = layer.baseDefs.get(layer.activeWeapon);
     const ids = p.gunsmith[layer.activeWeapon] || [];
@@ -296,12 +325,14 @@ export function createVanguardLayer(bridge) {
     layer.recoil = { shotIndex: 0, pendingPitch: 0, pendingYaw: 0, idle: 0, wasFiring: false };
   }
 
-  layer.beginMatch = ({ mode, mapId, zones }) => {
-    if (!VANGUARD_MODES[mode]) { layer.match = null; return null; }
+  layer.beginMatch = ({ mode, mapId, zones, metaMode = null }) => {
+    const cross = mode === 'crossplay';
+    if (!VANGUARD_MODES[mode] && !cross) { layer.match = null; return null; }
     resetStreaks();
     layer.match = {
-      active: true, ended: false, mode, mapId, time: 0, playerScore: 0, enemyScore: 0, goal: VANGUARD_MODES[mode].goal,
-      zones: (zones || []).slice(0, 3).map((z, i) => ({ ...z, id: ZONE_IDS[i], owner: 'neutral', progress: 0, contested: false, blue: 0, red: 0 })),
+      active: true, ended: false, mode, metaMode: metaMode || mode, mapId, time: 0, playerScore: 0, enemyScore: 0,
+      goal: cross ? 0 : VANGUARD_MODES[mode].goal,
+      zones: cross ? [] : (zones || []).slice(0, 3).map((z, i) => ({ ...z, id: ZONE_IDS[i], owner: 'neutral', progress: 0, contested: false, blue: 0, red: 0 })),
       tickT: 0, hpIndex: 0, hpTime: 45, toastT: 0, kills: 0, deaths: 0, finishedAt: 0,
     };
     layer.lastSnap = null;
@@ -332,6 +363,14 @@ export function createVanguardLayer(bridge) {
   layer.finishMode = () => {
     if (layer.match) layer.match.active = false;
     layer.match = null;
+  };
+
+  /* Record a finished Nightfall-style Crossplay run (Classic, Zombies, Gun Game, Battlefield) in the shared profile. */
+  layer.finishCrossplayMatch = ({ won = false, mode = 'classic', seconds = 0, score = 0 } = {}) => {
+    const res = finishMatchProfile(layer.profile, { won, mode, seconds, playerScore: score, enemyScore: 0 });
+    layer.profile = res.profile;
+    saveProfileNow();
+    return res.gained;
   };
 
   layer.applyRecoilRecovery = (dp, dy) => bridge.applyRecoilRecovery(dp, dy);
@@ -391,7 +430,7 @@ export function createVanguardLayer(bridge) {
     if (!layer.isActive() || !layer.match) return;
     const m = layer.match;
     m.kills += 1;
-    m.playerScore += m.mode === 'ffa' ? 1 : 2;
+    m.playerScore += m.mode === 'ffa' || m.mode === 'crossplay' ? 1 : 2;
     if (source === 'gun') {
       const xp = addKillXp(layer.profile, { headshot, weaponId, streak: layer.streaks.kills + 1 });
       layer.profile = xp.profile;
@@ -425,7 +464,7 @@ export function createVanguardLayer(bridge) {
     layer.match.deaths += 1;
     layer.streaks.kills = 0;
     layer.streaks.claimed.clear();
-    if (layer.match.mode !== 'ffa') layer.match.enemyScore += 2;
+    if (layer.match.mode !== 'ffa' && layer.match.mode !== 'crossplay') layer.match.enemyScore += 2;
     layer.insertion = null;
     layer.recoil.pendingPitch = 0; layer.recoil.pendingYaw = 0;
     layer.timers.deadSilence = 0;
@@ -452,7 +491,7 @@ export function createVanguardLayer(bridge) {
   };
 
   layer.useStreak = (idOrIndex) => {
-    if (!layer.isActive() || !layer.match) { bridge.toast('Killstreaks work in FFA, Domination and Hardpoint.', 1500); return false; }
+    if (!layer.isActive() || !layer.match) { bridge.toast('Killstreaks work in every Crossplay match.', 1500); return false; }
     const def = typeof idOrIndex === 'number' ? STREAKS[idOrIndex] : STREAK_BY_ID[idOrIndex];
     if (!def) return false;
     if (layer.streaks.earned[def.id] <= 0) { bridge.toast(`${def.name.toUpperCase()} · needs ${def.cost} kills in one life`, 1300); return false; }
@@ -491,7 +530,7 @@ export function createVanguardLayer(bridge) {
 
   function checkScoreEnd() {
     const m = layer.match;
-    if (!m || m.ended) return;
+    if (!m || m.ended || !m.goal) return;
     if (m.playerScore >= m.goal) endMatch(true);
     else if (m.enemyScore >= m.goal) endMatch(false);
   }
@@ -609,7 +648,7 @@ export function createVanguardLayer(bridge) {
       t.trophyCd = Math.max(0, t.trophyCd - dt);
       if (t.uav > 0) { t.uav = Math.max(0, t.uav - dt); t.uavSweep = (t.uavSweep + dt) % 2; }
       if (snap.player.downT <= 0) {
-        modeTick(dt, snap);
+        if (VANGUARD_MODES[m.mode]) modeTick(dt, snap);
         // Cruise missiles
         for (let i = t.missiles.length - 1; i >= 0; i -= 1) {
           const mi = t.missiles[i];
@@ -674,15 +713,17 @@ export function createVanguardLayer(bridge) {
     hud.classList.remove('hidden');
     hud.setAttribute('aria-hidden', 'false');
     const set = (id, text) => { const n = el(id); if (n && n.textContent !== text) n.textContent = text; };
-    set('vgModeName', MODE_LABELS[m.mode] || m.mode);
-    set('vgGoal', m.mode === 'ffa' ? 'FIRST TO 30 KILLS' : 'FIRST TO 200 POINTS');
-    set('vgBlue', `${m.mode === 'ffa' ? 'YOU' : 'ALLIED'} ${m.playerScore}`);
-    set('vgRed', `${m.mode === 'ffa' ? 'BOTS' : 'ENEMY'} ${m.mode === 'ffa' ? '—' : m.enemyScore}`);
+    const cross = m.mode === 'crossplay';
+    const modeName = cross ? `CROSSPLAY · ${CROSSPLAY_MODE_LABELS[m.metaMode] || m.metaMode || 'MIXED'}` : (MODE_LABELS[m.mode] || m.mode);
+    set('vgModeName', modeName);
+    set('vgGoal', cross ? 'VANGUARD PERKS · STREAKS · FIELD UPGRADE' : m.mode === 'ffa' ? 'FIRST TO 30 KILLS' : 'FIRST TO 200 POINTS');
+    set('vgBlue', cross ? `YOU ${m.kills} KILLS` : `${m.mode === 'ffa' ? 'YOU' : 'ALLIED'} ${m.playerScore}`);
+    set('vgRed', cross ? `STREAK ${layer.streaks.kills}` : `${m.mode === 'ffa' ? 'BOTS' : 'ENEMY'} ${m.mode === 'ffa' ? '—' : m.enemyScore}`);
     set('vgTimer', fmtTime(m.time));
     const zones = el('vgZones');
     if (zones) {
-      zones.style.display = m.mode === 'ffa' ? 'none' : '';
-      zones.innerHTML = m.mode === 'ffa' ? '' : m.zones.map((z) => {
+      zones.style.display = m.mode === 'ffa' || cross ? 'none' : '';
+      zones.innerHTML = m.mode === 'ffa' || cross ? '' : m.zones.map((z) => {
         const isActive = m.mode !== 'hardpoint' || m.zones[m.hpIndex] === z;
         const cls = m.mode === 'hardpoint' && !isActive ? 'off' : z.contested ? 'contested' : z.owner;
         const label = m.mode === 'hardpoint' ? `HP ${m.zones.indexOf(z) + 1}` : z.id;
@@ -809,7 +850,7 @@ export function createVanguardLayer(bridge) {
     modalOpen: layer.modalOpen,
     active: layer.isActive(),
     match: layer.match ? {
-      mode: layer.match.mode, mapId: layer.match.mapId, playerScore: layer.match.playerScore, enemyScore: layer.match.enemyScore, goal: layer.match.goal,
+      mode: layer.match.mode, metaMode: layer.match.metaMode, mapId: layer.match.mapId, playerScore: layer.match.playerScore, enemyScore: layer.match.enemyScore, goal: layer.match.goal,
       ended: layer.match.ended, time: +layer.match.time.toFixed(2), hpIndex: layer.match.hpIndex, hpTime: +layer.match.hpTime.toFixed(1),
       zones: layer.match.zones.map((z) => ({ id: z.id, owner: z.owner, progress: +z.progress.toFixed(2), contested: z.contested, x: +z.x.toFixed(1), z: +z.z.toFixed(1) })),
     } : null,

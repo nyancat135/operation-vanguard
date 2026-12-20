@@ -1,11 +1,12 @@
 # Operation Vanguard
 
-**Operation Vanguard** is a free browser FPS that joins Nyan_Cat's two games in one place:
+**Operation Vanguard** is a free browser FPS hub with three choices: play **Operation Nightfall** on its own, play **Project Vanguard** on its own, or play **Crossplay** — one mixed game where content from both games fights in the same match.
 
-- **Operation Nightfall** maps, characters, zombie models, Battlefield flags, Gun Game and 1v1 multiplayer.
-- **Project Vanguard** systems: gunsmith attachments (24 parts, 5 slots, 5 guns), 9 perks, 4 field upgrades, 4 killstreaks (UAV, Cruise Missile, Sentry Turret, Attack Chopper), ramping recoil with spring recovery, wall-bang ballistics and procedural Web Audio gunfire and explosions.
-- **Extra Vanguard modes:** Free-for-All (first to 30 kills), Domination (zones A/B/C, first to 200 points) and Hardpoint (moving hill, first to 200 points). These use respawns, so the run does not end on death.
-- **Crossover hub:** one start screen with a button for the crossover, a button for Operation Nightfall, a button for Project Vanguard and a GitHub button. The shared callsign is **Nyan_Cat**. XP, rank, kills, wins, attachments, perks, field upgrade, camos and killstreak unlocks are saved in the browser under `operation_vanguard_profile_v1`. Nightfall highscore records and the Miku unlock are read from the same browser and shown on the hub.
+- **Crossplay maps:** every Operation Nightfall map (including Sector 7, Dune Outpost, Battlefield, Gun Game Arena, Frost Ridge, Harbor Docks, Neon District, Jungle Ruins, Resoforge Arena, Industrial Zone, FPS TDM Arena, Sandbox Yard and Miku Landia) plus **Killhouse Sector 7**, the Project Vanguard arena rebuilt as a lit 42 × 32 m three-lane killhouse.
+- **Nightfall content in Crossplay:** maps, characters (man, woman, Chun-Li, Military Man and unlockable Miku), zombie models, Battlefield flags, Gun Game, Classic, Zombies and 1v1 multiplayer.
+- **Vanguard content in Crossplay:** gunsmith attachments (24 parts, 5 slots) that fit every gun — M4A1, AK-47, MP5, SPAS, SNIPER, KNIFE, KARAMBIT, all six pistols and the Vanguard guns **SCAR-H, Vector-45 and MCPR-250** (slots 8, 9 and 0) — plus 9 perks, 4 field upgrades, 4 killstreaks (UAV, Cruise Missile, Sentry Turret, Attack Chopper), ramping recoil, wall-bang ballistics and procedural Web Audio gunfire.
+- **Vanguard modes in Crossplay:** Free-for-All (first to 30 kills), Domination (zones A/B/C, first to 200 points) and Hardpoint (moving hill, first to 200 points) work on every map except Gun Game Arena and Sandbox Yard. Killstreaks (`F1`–`F4`), perks and the field upgrade (`Q`) also run in Classic, Zombies, Gun Game and Battlefield matches.
+- **Hub:** one start screen with a Crossplay button, separate buttons that open the original Operation Nightfall and Project Vanguard live sites, and a GitHub button. The shared callsign is **Nyan_Cat**. XP, rank, kills, wins, attachments, perks, field upgrade, camos and killstreak unlocks are saved in the browser under `operation_vanguard_profile_v1` for all three choices. Nightfall highscore records and the Miku unlock are read from the same browser and shown on the hub.
 - **Nightfall rules stay:** Ready or Not style menu, touch controls on phones, PC keys, installable PWA, offline cache, downloadable web ZIP and live site.
 - **Credits:** Created by **Nyan_Cat**. The original Nightfall credits, third-party model licences and the Miku credit row are kept in the in-game Credits & licences panel.
 
@@ -25,7 +26,7 @@
 | `F3` | Sentry Turret (7 kills, 45s auto-turret) |
 | `F4` | Attack Chopper (10 kills, 40s overwatch) |
 
-Open Gunsmith & Perks with the hub button or the GUNSMITH & PERKS button in the Singleplayer map screen. All original Nightfall keys, touch buttons, emotes, 1v1 room codes and map choices are unchanged. Killstreaks only charge from gun kills in FFA, Domination and Hardpoint. Bots respawn after 4 seconds in those modes.
+Open Gunsmith & Perks with the hub button or the GUNSMITH & PERKS button in the Singleplayer map screen. Choose weapons with keys 1–7 for Nightfall guns and knives, 8 for SCAR-H, 9 for Vector-45 and 0 for MCPR-250. All original Nightfall keys, touch buttons, emotes, 1v1 room codes and map choices are unchanged. In Crossplay, killstreaks charge from gun kills in every single-player mode and the Vanguard HUD shows your streak progress. Bots respawn after 4 seconds in FFA, Domination and Hardpoint.
 
 ## Development
 

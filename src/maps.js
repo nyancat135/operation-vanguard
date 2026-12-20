@@ -8,7 +8,7 @@ import { applyNamedPbr } from './textures.js';
 /* the same shape as the Dune Outpost (group, collision, grid, lights). */
 /* ------------------------------------------------------------------ */
 
-export const EXTRA_MAP_IDS = ['frost', 'harbor', 'neon', 'ruins', 'gungame', 'sandbox', 'battlefield', 'mikulandia', 'resoforge', 'industrial', 'tdm'];
+export const EXTRA_MAP_IDS = ['frost', 'harbor', 'neon', 'ruins', 'gungame', 'sandbox', 'battlefield', 'mikulandia', 'resoforge', 'industrial', 'tdm', 'killhouse'];
 
 const CELL = 0.25;
 const X0 = -28;
@@ -2732,12 +2732,152 @@ function buildGunGameArena() {
   });
 }
 
+/* ------------------------------------------------------------------ */
+/* Killhouse Sector 7: the Project Vanguard arena, rebuilt as a         */
+/* 42 x 32 m three-lane killhouse for Crossplay.                        */
+/* ------------------------------------------------------------------ */
+function buildKillhouse() {
+  const k = makeKit({
+    floor: new THREE.MeshStandardMaterial({ color: 0x1d2229, roughness: 0.88 }),
+    floorAlt: new THREE.MeshStandardMaterial({ color: 0x2b323b, roughness: 0.84 }),
+    lane: new THREE.MeshStandardMaterial({ color: 0x3a3324, roughness: 0.8 }),
+    wall: new THREE.MeshStandardMaterial({ color: 0x39424d, roughness: 0.86 }),
+    wallDark: new THREE.MeshStandardMaterial({ color: 0x161b22, roughness: 0.9 }),
+    metal: new THREE.MeshStandardMaterial({ color: 0x8e9bab, roughness: 0.4, metalness: 0.75 }),
+    metalDark: new THREE.MeshStandardMaterial({ color: 0x252d38, roughness: 0.45, metalness: 0.8 }),
+    accent: new THREE.MeshStandardMaterial({ color: 0xffb65a, roughness: 0.45, metalness: 0.2, emissive: 0xff8a20, emissiveIntensity: 2.0 }),
+    accentCool: new THREE.MeshStandardMaterial({ color: 0x7fe8ff, roughness: 0.45, metalness: 0.2, emissive: 0x2bb8ff, emissiveIntensity: 2.0 }),
+    crate: new THREE.MeshStandardMaterial({ color: 0x4a5a48, roughness: 0.84 }),
+    crateDark: new THREE.MeshStandardMaterial({ color: 0x28322c, roughness: 0.88 }),
+    lamp: new THREE.MeshStandardMaterial({ color: 0xfff0d0, roughness: 0.4, emissive: 0xffdca0, emissiveIntensity: 2.8 }),
+    sky: new THREE.MeshStandardMaterial({ color: 0x1a2333, roughness: 1.0 }),
+    skyDark: new THREE.MeshStandardMaterial({ color: 0x0e141d, roughness: 1.0 }),
+  });
+  const { box, cyl, cone, plane, disc, solid, addSign, crate, barrier, sphere } = k;
+
+  // Floor with three lanes: west, centre and east.
+  plane('floor', 0, 0, 0, 62, 62);
+  disc('floorAlt', 0, 0.012, 0, 15.5, 36);
+  for (const x of [-13, 0, 13]) {
+    box('floorAlt', x, 0.02, 0, 4.6, 0.02, 30);
+    box('lane', x - 2.2, 0.03, 0, 0.16, 0.02, 30);
+    box('lane', x + 2.2, 0.03, 0, 0.16, 0.02, 30);
+  }
+  for (const z of [-10, 0, 10]) box('lane', 0, 0.03, z, 40, 0.02, 0.14);
+
+  // Perimeter walls with accent bands.
+  const W = 21, D = 16, H = 5.0;
+  solid('wall', 0, -D, W * 2 + 0.8, 0.8, H);
+  solid('wall', 0, D, W * 2 + 0.8, 0.8, H);
+  solid('wall', -W, 0, 0.8, D * 2 + 0.8, H);
+  solid('wall', W, 0, 0.8, D * 2 + 0.8, H);
+  for (const s of [-1, 1]) {
+    box('wallDark', 0, 1.1, s * (D - 0.42), W * 2, 1.2, 0.1);
+    box('accent', 0, 2.6, s * (D - 0.43), W * 2, 0.1, 0.06);
+    box('wallDark', s * (W - 0.42), 1.1, 0, 0.1, 1.2, D * 2);
+    box('accentCool', s * (W - 0.43), 2.6, 0, 0.06, 0.1, D * 2);
+  }
+  addSign('KILLHOUSE // SECTOR 7', 0, 3.4, -D + 0.05, 10, 1.5, 0, { bg: '#10151d', fg: '#ffcf8a', border: '#ff9a3c' });
+  addSign('VANGUARD', 0, 3.3, D - 0.05, 7, 1.3, Math.PI, { bg: '#10151d', fg: '#8fe6ff', border: '#3fb8ff' });
+
+  // Central killhouse: a two-room block with doorways on both lanes.
+  solid('wallDark', 0, 0, 12.5, 0.7, 3.2);
+  solid('wallDark', -6.25, -2.8, 0.7, 5.6, 3.2);
+  solid('wallDark', 6.25, -2.8, 0.7, 5.6, 3.2);
+  solid('wallDark', -6.25, 2.8, 0.7, 5.6, 3.2);
+  solid('wallDark', 6.25, 2.8, 0.7, 5.6, 3.2);
+  solid('wallDark', -4.2, -5.25, 4.1, 0.7, 3.2);
+  solid('wallDark', 4.2, -5.25, 4.1, 0.7, 3.2);
+  solid('wallDark', -4.2, 5.25, 4.1, 0.7, 3.2);
+  solid('wallDark', 4.2, 5.25, 4.1, 0.7, 3.2);
+  box('wall', 0, 3.32, 0, 13.2, 0.24, 5.8);
+  box('metalDark', -2.2, 3.5, 0, 8.8, 0.2, 5.4);
+  box('metal', 0, 3.62, 0, 6.2, 0.1, 3.4);
+  box('lamp', 0, 3.52, 0, 1.0, 0.14, 0.5);
+  box('accent', -6.25, 1.4, 5.1, 0.14, 1.0, 0.6);
+  box('accentCool', 6.25, 1.4, -5.1, 0.14, 1.0, 0.6);
+  // Room cover and crates.
+  crate('crate', 'crateDark', -2.6, -2.2, 1.2);
+  crate('crate', 'crateDark', 2.8, 2.3, 1.2);
+  barrier('metalDark', 'accent', 0, -7.5, 0);
+  barrier('metalDark', 'accentCool', 0, 7.8, 0);
+
+  // Lane cover: crates, containers and barriers.
+  crate('crate', 'crateDark', -13, -5.5, 1.5);
+  crate('crate', 'crateDark', -14.4, -5.5, 1.5);
+  crate('crate', 'crateDark', -13.7, -5.5, 1.5, 1.5);
+  crate('crate', 'crateDark', 13, 5.5, 1.5);
+  crate('crate', 'crateDark', 14.4, 5.5, 1.5);
+  crate('crate', 'crateDark', 13.7, 5.5, 1.5, 1.5);
+  solid('metalDark', -16.8, 2.0, 2.2, 5.2, 2.5);
+  box('accent', -16.8, 2.56, 2.0, 2.3, 0.12, 5.3);
+  solid('metalDark', 16.8, -2.0, 2.2, 5.2, 2.5);
+  box('accentCool', 16.8, 2.56, -2.0, 2.3, 0.12, 5.3);
+  barrier('metalDark', 'accent', -10.5, 8.5, 0);
+  barrier('metalDark', 'accent', 10.5, -8.5, 0);
+  barrier('metalDark', 'accentCool', -10.5, -8.5, 0);
+  barrier('metalDark', 'accentCool', 10.5, 8.5, 0);
+  crate('crate', 'crateDark', -4.5, 11.0, 1.2);
+  crate('crate', 'crateDark', 4.5, -11.0, 1.2);
+
+  // Corner pylons and floodlight rigs.
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) {
+      solid('metalDark', sx * (W - 1.4), sz * (D - 1.4), 1.4, 1.4, 6.4);
+      box('accent', sx * (W - 1.4), 6.5, sz * (D - 1.4), 1.5, 0.16, 1.5);
+      cone('metalDark', sx * (W - 1.4), 7.2, sz * (D - 1.4), 0.9, 1.2, 4);
+    }
+  }
+  for (const [x, z] of [[-10, -6], [10, -6], [-10, 6], [10, 6]]) {
+    cyl('metalDark', x, 3.4, z, 0.12, 6.8, 8);
+    box('metalDark', x, 6.85, z, 0.16, 0.16, 2.8);
+    box('lamp', x, 6.72, z, 0.72, 0.12, 0.5);
+    k.solids.push({ x, z, w: 0.28, d: 0.28, top: 3.0, base: 0 });
+    k.lights.push({ x, y: 6.2, z, color: 0xffe0b0, intensity: 22, distance: 24 });
+  }
+  k.lights.push({ x: 0, y: 3.0, z: 0, color: 0xffa24a, intensity: 18, distance: 20 });
+  k.lights.push({ x: -15, y: 3.4, z: 0, color: 0x6fdcff, intensity: 15, distance: 20 });
+  k.lights.push({ x: 15, y: 3.4, z: 0, color: 0x6fdcff, intensity: 15, distance: 20 });
+
+  // Skyline outside the walls.
+  for (const [x, z, w, h, d] of [[-32, -22, 12, 18, 12], [32, -22, 14, 24, 12], [-34, 22, 13, 16, 12], [34, 20, 12, 20, 12], [0, -30, 18, 26, 12], [0, 32, 18, 18, 12]]) {
+    box('skyDark', x, h / 2, z, w, h, d, 0, true);
+    box('accentCool', x, h - 1.2, z + d / 2 + 0.05, w * 0.7, 0.28, 0.1, 0, true);
+    box('accent', x, h * 0.55, z + d / 2 + 0.05, w * 0.55, 0.24, 0.1, 0, true);
+  }
+  for (let i = -3; i <= 3; i++) box('sky', i * 8, 15 + Math.abs(i) * 1.1, -28, 0.2, 0.2, 42, 0, true);
+
+  const enemySpawns = [
+    { x: -13, z: -9, patrol: [[-13, -9], [-13, -2], [-16, 0]] },
+    { x: 13, z: -9, patrol: [[13, -9], [13, -2], [16, 0]] },
+    { x: -13, z: 8, patrol: [[-13, 8], [-17, 6], [-13, 3]] },
+    { x: 13, z: 8, patrol: [[13, 8], [17, 6], [13, 3]] },
+    { x: 0, z: -11, patrol: [[0, -11], [-3, -9], [3, -9]] },
+    { x: 0, z: 10, patrol: [[0, 10], [-3, 9], [3, 9]] },
+    { x: -3.5, z: -2, patrol: [[-3.5, -2], [-2, 3], [2.5, 3]] },
+    { x: 3.5, z: 2, patrol: [[3.5, 2], [2, -3], [-2.5, -3]] },
+    { x: -8, z: -11, patrol: [[-8, -11], [-5, -8], [-9, -7]] },
+    { x: 8, z: 11, patrol: [[8, 11], [5, 8], [9, 7]] },
+    { x: -15, z: 0, patrol: [[-15, 0], [-12, 2], [-12, -2]] },
+    { x: 15, z: 0, patrol: [[15, 0], [12, -2], [12, 2]] },
+  ];
+
+  return k.finish({
+    id: 'killhouse', name: 'Killhouse Sector 7', spawn: { x: 0, z: 13.5 },
+    enemySpawns, enemyCount: 7,
+    fog: { color: 0x141c29, density: 0.0042 },
+    sunIntensity: 2.7, sunColor: 0xffe4c4, skyExposure: 1.0, sky: 'night', ambient: 'dust', exposure: 1.12,
+    hemi: { sky: 0x7b96d8, ground: 0x2a2622, intensity: 0.82 }, fill: { color: 0x6fb8ff, intensity: 0.5 },
+  });
+}
+
 const extraCache = new Map();
 
 export function buildExtraMap(id) {
   if (extraCache.has(id)) return extraCache.get(id);
   let m = null;
-  if (id === 'frost') m = buildFrost();
+  if (id === 'killhouse') m = buildKillhouse();
+  else if (id === 'frost') m = buildFrost();
   else if (id === 'harbor') m = buildHarbor();
   else if (id === 'neon') m = buildNeon();
   else if (id === 'ruins') m = buildRuins();
