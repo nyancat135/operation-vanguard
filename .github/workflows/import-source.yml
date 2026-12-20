@@ -1,7 +1,7 @@
 name: Import full source
 
 # One-time bootstrap: copies the complete Operation Vanguard project from the live site
-# into this repository. It runs when this workflow file is first added, or by manual dispatch.
+# into this repository. It runs when this workflow file changes, or by manual dispatch.
 
 on:
   push:
@@ -30,7 +30,7 @@ jobs:
           unzip -oq /tmp/ov-code.zip -d .
           unzip -oq /tmp/ov-assets-a.zip -d .
           unzip -oq /tmp/ov-assets-b.zip -d .
-          rm -f SITE_ID
+          rm -rf .github/workflows SITE_ID
           test -f package.json
           test -f src/main.js
           test -f public/assets/chars/chunli.glb
